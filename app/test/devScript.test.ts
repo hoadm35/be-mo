@@ -33,3 +33,22 @@ it('nothing to say when user namespaces are allowed, off Linux, or with the sand
   expect(sandboxProblems({ ...broken, platform: 'darwin' })).toEqual([])
   expect(sandboxProblems({ ...broken, env: { ELECTRON_DISABLE_SANDBOX: '1' } })).toEqual([])
 })
+
+import { mkdtempSync, mkdirSync, writeFileSync as wf, readFileSync as rf } from 'node:fs'
+import { tmpdir as td } from 'node:os'
+import { join as jn } from 'node:path'
+// @ts-expect-error plain script, no types
+import { brandElectronPlist } from '../scripts/dev.mjs'
+
+it('on a Mac the development Electron is named Bé Mõ, in the menu bar, About and Dock', () => {
+  const dir = mkdtempSync(jn(td(), 'bemo-plist-'))
+  mkdirSync(jn(dir, 'dist/Electron.app/Contents'), { recursive: true })
+  const file = jn(dir, 'dist/Electron.app/Contents/Info.plist')
+  wf(file, '<dict>\n\t<key>CFBundleDisplayName</key>\n\t<string>Electron</string>\n\t<key>CFBundleName</key>\n\t<string>Electron</string>\n</dict>')
+  expect(brandElectronPlist(dir, 'Bé Mõ')).toBe(true)
+  const out = rf(file, 'utf8')
+  expect(out).toContain('<key>CFBundleName</key>\n\t<string>Bé Mõ</string>')
+  expect(out).toContain('<key>CFBundleDisplayName</key>\n\t<string>Bé Mõ</string>')
+  expect(brandElectronPlist(dir, 'Bé Mõ')).toBe(false)
+  expect(brandElectronPlist(jn(dir, 'nope'), 'Bé Mõ')).toBe(false)
+})

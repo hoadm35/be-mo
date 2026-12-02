@@ -5,10 +5,26 @@
 // - Linux where unprivileged user namespaces are off (Ubuntu 24.04): Electron's chrome-sandbox has to be root's with
 //   mode 4755, and the folder can't have a space in its path (Chromium splits the helper's command at spaces).
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { copyFileSync, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+/**
+ * macOS names a running app from its Info.plist, so the development Electron would show "Electron" in the menu bar, About
+ * and Dock. Give its copy of the plist the app's name (and icon). True when something was changed; a packaged app has its own.
+ */
+export function brandElectronPlist(electronDir, name, icon) {
+  const file = join(electronDir, 'dist', 'Electron.app', 'Contents', 'Info.plist')
+  if (!existsSync(file)) return false
+  const before = readFileSync(file, 'utf8')
+  const after = before.replace(/(<key>CFBundle(?:Display)?Name<\/key>\s*<string>)[^<]*(<\/string>)/g, `$1${name}$2`)
+  let changed = after !== before
+  if (changed) writeFileSync(file, after)
+  const target = join(electronDir, 'dist', 'Electron.app', 'Contents', 'Resources', 'electron.icns')
+  if (icon && existsSync(icon) && existsSync(target) && !readFileSync(icon).equals(readFileSync(target))) { copyFileSync(icon, target); changed = true }
+  return changed
+}
 
 /** the switches Electron starts with: X11 through XWayland on a Wayland desktop, unless a switch was given by hand */
 export function electronArgs(platform, env, args) {
@@ -50,6 +66,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(1)
   }
 
+  if (process.platform === 'darwin') { try { brandElectronPlist(electronDir, 'Bé Mõ', join(app, 'build', 'icon.icns')) } catch { /* only the name in the menu bar */ } }
   const args = electronArgs(process.platform, process.env, process.argv.slice(2))
   const electronVite = join(dirname(resolve('electron-vite/package.json')), 'bin', 'electron-vite.js')
   process.exit(run(process.execPath, [electronVite, 'dev', ...(args.length ? ['--', ...args] : [])]))
