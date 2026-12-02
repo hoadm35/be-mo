@@ -13,7 +13,7 @@ afterEach(() => {
   stores.splice(0).forEach((s) => s.close())
   dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true }))
 })
-const tmp = () => { const d = mkdtempSync(join(tmpdir(), 'yogurt-mcp-')); dirs.push(d); return d }
+const tmp = () => { const d = mkdtempSync(join(tmpdir(), 'be-mo-mcp-')); dirs.push(d); return d }
 
 export const EVENT: CalEvent = { id: 'evt-9', title: 'Pricing sync', start: Date.parse('2026-11-21T15:00:00Z'), end: Date.parse('2026-11-21T15:30:00Z'),
   attendees: [{ name: 'Dana Smith', email: 'dana@acme.com' }], url: 'https://meet.example.com/abc', calendar: { id: 'c1', name: 'Work', source: 'iCloud' } }

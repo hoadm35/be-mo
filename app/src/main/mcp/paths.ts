@@ -50,7 +50,7 @@ export const startedHidden = (_platform: string, argv: string[]): boolean => arg
 
 /** Linux: the AppImage is mounted somewhere new each launch, so AI apps are given a copy in the profile folder */
 export function helperCopyPath(platform: string, profile: string): string | undefined {
-  return platform === 'linux' ? posix.join(profile, 'bin', 'yogurt-mcp') : undefined
+  return platform === 'linux' ? posix.join(profile, 'bin', 'be-mo-mcp') : undefined
 }
 
 /**

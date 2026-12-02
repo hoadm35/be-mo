@@ -10,7 +10,9 @@ mkdir -p resources/bin
 for name in yogurt-mac yogurt-audio yogurt-mcp; do
   src=native/$name/main.swift
   plist=native/$name/Info.plist
-  out=resources/bin/$name
+  # the AI-apps helper is installed as be-mo-mcp (its source folder keeps the upstream name)
+  bin=$name; [ "$name" = yogurt-mcp ] && bin=be-mo-mcp
+  out=resources/bin/$bin
   if [ -f "$out" ] && [ "$out" -nt "$src" ] && [ "$out" -nt "$plist" ]; then continue; fi
   # the plist is embedded so the system's Calendar, Microphone and audio recording prompts have Yogurt's words.
   # 14.4: Core Audio process taps arrived in 14.2, their permission prompt in 14.4

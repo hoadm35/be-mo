@@ -70,7 +70,7 @@ describe('what the helper opens when Bé Mõ is closed', () => {
 
 describe('the helper AI apps are told to start', () => {
   it('is copied into the profile folder on Linux only (the AppImage moves each launch)', () => {
-    expect(helperCopyPath('linux', '/home/sam/.config/Yogurt')).toBe('/home/sam/.config/Yogurt/bin/yogurt-mcp')
+    expect(helperCopyPath('linux', '/home/sam/.config/Yogurt')).toBe('/home/sam/.config/Yogurt/bin/be-mo-mcp')
     expect(helperCopyPath('darwin', '/x')).toBeUndefined()
     expect(helperCopyPath('win32', 'C:\\x')).toBeUndefined()
   })

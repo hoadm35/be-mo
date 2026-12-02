@@ -11,7 +11,7 @@ export const AI_APP_ARG = '--started-by=ai-app'
  */
 export function startReason(o: { argv: string[]; env: Record<string, string | undefined>; parent?: string; openedAtLogin?: boolean }): StartReason {
   if (o.argv.includes(AI_APP_ARG) || o.env.YOGURT_STARTED_BY === 'ai-app') return 'ai-app'
-  if (o.argv.includes('--hidden') && /^yogurt-mcp(\.exe)?$/i.test(o.parent ?? '')) return 'ai-app'
+  if (o.argv.includes('--hidden') && /^(?:be-mo-mcp|yogurt-mcp)(\.exe)?$/i.test(o.parent ?? '')) return 'ai-app'
   if (o.openedAtLogin || o.argv.includes('--hidden')) return 'login'
   if (o.argv.includes('--updated')) return 'update'
   return 'user'

@@ -17,14 +17,14 @@ export function helperPlaces(platform, env, home, read = readText) {
   const path = platform === "win32" ? nodePath.win32 : nodePath.posix;
   const profile = profileFolder(platform, env, home);
   if (platform === "darwin") {
-    const inside = ["Bé Mõ.app", "Contents", "Resources", "bin", "yogurt-mcp"];
+    const inside = ["Bé Mõ.app", "Contents", "Resources", "bin", "be-mo-mcp"];
     return [
       path.join("/Applications", ...inside),
       path.join(home, "Applications", ...inside),
     ];
   }
   if (platform === "win32") {
-    const inside = ["resources", "bin", "yogurt-mcp.exe"];
+    const inside = ["resources", "bin", "be-mo-mcp.exe"];
     // Bé Mõ writes where it was installed each time it opens, which covers a folder the person chose.
     const exe = profile && read(path.join(profile, "mcp-launch"))?.trim();
     return [
@@ -34,7 +34,7 @@ export function helperPlaces(platform, env, home, read = readText) {
     ].filter(Boolean);
   }
   // Linux: the AppImage mounts somewhere new each time, so Bé Mõ keeps a copy of the helper in its profile folder.
-  return [path.join(profile, "bin", "yogurt-mcp")];
+  return [path.join(profile, "bin", "be-mo-mcp")];
 }
 
 // YOGURT_MCP_HELPER, when set, is the only place looked at.

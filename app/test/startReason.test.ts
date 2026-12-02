@@ -6,13 +6,13 @@ import { AI_APP_ARG, startArgs, startReason } from '../src/main/startReason'
 const env = {}
 
 describe('why Bé Mõ started (#147)', () => {
-  it('is an AI app when its yogurt-mcp says so', () => {
+  it('is an AI app when its be-mo-mcp says so', () => {
     expect(startReason({ argv: ['Bé Mõ.exe', '--hidden', AI_APP_ARG], env })).toBe('ai-app')
     expect(startReason({ argv: ['Bé Mõ'], env: { YOGURT_STARTED_BY: 'ai-app' } })).toBe('ai-app')
   })
-  it('is an AI app when an older yogurt-mcp started it with only --hidden (Linux can see the parent)', () => {
-    expect(startReason({ argv: ['yogurt', '--hidden'], env, parent: 'yogurt-mcp' })).toBe('ai-app')
-    expect(startReason({ argv: ['Bé Mõ.exe', '--hidden'], env, parent: 'yogurt-mcp.exe' })).toBe('ai-app')
+  it('is an AI app when an older be-mo-mcp started it with only --hidden (Linux can see the parent)', () => {
+    expect(startReason({ argv: ['yogurt', '--hidden'], env, parent: 'be-mo-mcp' })).toBe('ai-app')
+    expect(startReason({ argv: ['Bé Mõ.exe', '--hidden'], env, parent: 'be-mo-mcp.exe' })).toBe('ai-app')
   })
   it('is login for the login item (--hidden on Windows and Linux, the Mac says so itself)', () => {
     expect(startReason({ argv: ['Bé Mõ.exe', '--hidden'], env })).toBe('login')
@@ -30,7 +30,7 @@ describe('why Bé Mõ started (#147)', () => {
     expect(startArgs(['C:\\Users\\sam\\AppData\\Local\\Programs\\yogurt\\Bé Mõ.exe', '--hidden', AI_APP_ARG, 'C:\\Users\\sam\\file.txt', '--x=/home/sam/a'])).toBe(`--hidden ${AI_APP_ARG} --x`)
     expect(startArgs(['Bé Mõ'])).toBe('none')
   })
-  it('is what both yogurt-mcp helpers pass when they start Bé Mõ', () => {
+  it('is what both be-mo-mcp helpers pass when they start Bé Mõ', () => {
     for (const f of ['native/yogurt-mcp-relay/src/main.rs', 'native/yogurt-mcp/main.swift']) expect(readFileSync(join(__dirname, '..', f), 'utf8')).toContain(`"${AI_APP_ARG}"`)
   })
 })

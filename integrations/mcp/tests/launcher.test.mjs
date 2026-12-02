@@ -16,7 +16,7 @@ function launch(env, messages, args = []) {
   return new Promise((resolve, reject) => {
     const child = spawn(
       process.execPath,
-      [here("../bin/yogurt-mcp.mjs"), ...args],
+      [here("../bin/be-mo-mcp.mjs"), ...args],
       { env: { ...process.env, ...env }, stdio: ["pipe", "pipe", "inherit"] },
     );
     let out = "";
@@ -44,8 +44,8 @@ const nowhere = { YOGURT_MCP_HELPER: here("no-such-helper") };
 
 test("a Mac: Bé Mõ in Applications, then the person's own Applications", () => {
   assert.deepEqual(helperPlaces("darwin", {}, "/Users/sam"), [
-    "/Applications/Bé Mõ.app/Contents/Resources/bin/yogurt-mcp",
-    "/Users/sam/Applications/Bé Mõ.app/Contents/Resources/bin/yogurt-mcp",
+    "/Applications/Bé Mõ.app/Contents/Resources/bin/be-mo-mcp",
+    "/Users/sam/Applications/Bé Mõ.app/Contents/Resources/bin/be-mo-mcp",
   ]);
 });
 
@@ -59,21 +59,21 @@ test("Windows: where Bé Mõ last said it is installed, then the usual folder", 
       ? "D:\\Apps\\Bé Mõ\\Bé Mõ.exe\n"
       : undefined;
   assert.deepEqual(helperPlaces("win32", env, "C:\\Users\\sam", read), [
-    "D:\\Apps\\Bé Mõ\\resources\\bin\\yogurt-mcp.exe",
-    "C:\\Users\\sam\\AppData\\Local\\Programs\\Bé Mõ\\resources\\bin\\yogurt-mcp.exe",
+    "D:\\Apps\\Bé Mõ\\resources\\bin\\be-mo-mcp.exe",
+    "C:\\Users\\sam\\AppData\\Local\\Programs\\Bé Mõ\\resources\\bin\\be-mo-mcp.exe",
   ]);
   assert.deepEqual(helperPlaces("win32", env, "C:\\Users\\sam", () => undefined), [
-    "C:\\Users\\sam\\AppData\\Local\\Programs\\Bé Mõ\\resources\\bin\\yogurt-mcp.exe",
+    "C:\\Users\\sam\\AppData\\Local\\Programs\\Bé Mõ\\resources\\bin\\be-mo-mcp.exe",
   ]);
 });
 
 test("Linux: the copy the AppImage leaves in the profile folder", () => {
   assert.deepEqual(helperPlaces("linux", {}, "/home/sam"), [
-    "/home/sam/.config/Bé Mõ/bin/yogurt-mcp",
+    "/home/sam/.config/Bé Mõ/bin/be-mo-mcp",
   ]);
   assert.deepEqual(
     helperPlaces("linux", { XDG_CONFIG_HOME: "/data/config" }, "/home/sam"),
-    ["/data/config/Bé Mõ/bin/yogurt-mcp"],
+    ["/data/config/Bé Mõ/bin/be-mo-mcp"],
   );
 });
 
@@ -81,12 +81,12 @@ test("the profile folder follows YOGURT_USER_DATA, like the helper", () => {
   const env = { YOGURT_USER_DATA: "/tmp/profile" };
   assert.equal(profileFolder("darwin", env, "/Users/sam"), "/tmp/profile");
   assert.deepEqual(helperPlaces("linux", env, "/home/sam"), [
-    "/tmp/profile/bin/yogurt-mcp",
+    "/tmp/profile/bin/be-mo-mcp",
   ]);
 });
 
 test("the first place with a program wins, and YOGURT_MCP_HELPER replaces them all", () => {
-  const second = "/Users/sam/Applications/Bé Mõ.app/Contents/Resources/bin/yogurt-mcp";
+  const second = "/Users/sam/Applications/Bé Mõ.app/Contents/Resources/bin/be-mo-mcp";
   const find = (env, there) =>
     findHelper({
       platform: "darwin",
@@ -157,8 +157,8 @@ test("a version the app doesn't speak gets its newest", () => {
 
 test("a helper that can't be started leaves a working server that says so", { skip: process.platform === "win32" }, async () => {
   // marked as a program, but nothing the computer can run
-  const dir = mkdtempSync(join(tmpdir(), "yogurt-mcp-test-"));
-  const broken = join(dir, "yogurt-mcp");
+  const dir = mkdtempSync(join(tmpdir(), "be-mo-mcp-test-"));
+  const broken = join(dir, "be-mo-mcp");
   writeFileSync(broken, "\u0000not a program", { mode: 0o755 });
   try {
     const { replies } = await launch({ YOGURT_MCP_HELPER: broken }, [
