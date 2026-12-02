@@ -24,7 +24,7 @@ export function apiConfig(s: { apiProvider?: string; apiKey?: string; apiModel?:
 
 /** shown on the recording bar and in Settings while the notes are written in the cloud */
 export const apiStatus = (cfg: ApiConfig | undefined): string | null =>
-  cfg ? `${NAMES[cfg.provider]} đang viết biên bản: chỉ văn bản transcript được gửi đi, không gửi âm thanh` : null
+  cfg ? `${NAMES[cfg.provider]} đang xử lý văn bản của Bé Mõ (viết biên bản, hỏi đáp, đặt tiêu đề, gợi ý thư mục): chỉ chữ được gửi đi, không gửi âm thanh` : null
 
 export function buildApiRequest(cfg: ApiConfig, req: ChatRequest): { url: string; headers: Record<string, string>; body: string } {
   const model = cfg.model ?? DEFAULT_API_MODEL[cfg.provider]
@@ -72,9 +72,6 @@ export async function apiChat(cfg: ApiConfig, req: ChatRequest, signal?: AbortSi
 }
 const parseErrorOr = (j: Json, fallback: string) => String(j.error?.message ?? (typeof j.error === 'string' ? j.error : fallback))
 
-/** A context big enough that the notes are written whole: the cloud models read far more than the local one */
-const API_CONTEXT = 200_000
-
 /**
  * The notes engine, routed: while an API config is set, chat goes to the cloud and the local model stays untouched;
  * with none it is the local engine as before. A failure is reported, never answered by quietly switching to local
@@ -87,7 +84,8 @@ export function routed(local: Engine, config: () => ApiConfig | undefined, fetch
   return {
     async load(path, contextSize, minContext) {
       wanted = [path, contextSize, minContext]
-      if (config()) return { contextSize: API_CONTEXT }
+      // the size asked for, not a bigger one: it stays what the notes model reports if the API is turned off later
+      if (config()) return { contextSize }
       const r = await local.load(path, contextSize, minContext); loadedLocal = true; return r
     },
     async unload() { loadedLocal = false; await local.unload() },
@@ -102,7 +100,7 @@ export function routed(local: Engine, config: () => ApiConfig | undefined, fetch
     async preload(messages, signal) { return config() ? 0 : (await ensureLocal(), local.preload(messages, signal)) },
     embed: (p, t) => local.embed(p, t),
     unloadEmbed: () => local.unloadEmbed(),
-    onExit: (cb) => local.onExit(cb),
+    onExit: (cb) => local.onExit(() => { loadedLocal = false; cb() }),
     dispose: () => local.dispose(),
   }
 }

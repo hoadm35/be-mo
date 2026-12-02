@@ -244,15 +244,17 @@ function createSetup(): SetupController {
   const modelsDir = modelsFolder()
   // the Windows installer may have put them on another drive: the log says where they are looked for
   console.info(`MODELS dir=${modelsDir}`)
+  let gpuKnown = false
   return new SetupController({
-    requireGpu: true,
+    // only when the check really ran: one that crashed or timed out says nothing about the card
+    requireGpu: () => gpuKnown,
     modelsDir,
     upgradePreference: {
       load: () => loadSettings(join(userDataDir(), 'settings.json')).notesUpgradeSkipped === true,
       save: (skipped) => { updateSettings(join(userDataDir(), 'settings.json'), { notesUpgradeSkipped: skipped }) },
     },
     // Windows and Linux: the notes engine checks the graphics first (a Mac shares its memory with them, no check)
-    getHardware: isFake() ? () => fakeHardware(platform) : async () => toHardware(await readSysInfo(userDataDir()), process.platform === 'darwin' ? undefined : await probeGpu()),
+    getHardware: isFake() ? () => fakeHardware(platform) : async () => { const g = process.platform === 'darwin' ? undefined : await probeGpu(); gpuKnown = process.platform !== 'darwin' && g !== null; return toHardware(await readSysInfo(userDataDir()), g) },
     // the one in this build: new models come with app updates
     getCatalog: async () => loadCatalog({ bundled: bundledCatalog, licenses }),
     download: isFake() ? fakeDownloadDeps({ stepMs: Number(process.env.YOGURT_FAKE_STEP_MS ?? 5), notesMs: Number(process.env.YOGURT_FAKE_NOTES_MODEL_MS ?? 0), notesFailOnce: process.env.YOGURT_FAKE_NOTES_MODEL_FAIL_ONCE === '1' }) : modelDownloads(),

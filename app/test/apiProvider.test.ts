@@ -40,7 +40,7 @@ test('bật API: chat đi qua mạng, không chạm model local; tắt API: quay
   const l = local(); let on: ApiConfig | undefined = cfg('openai')
   const fetchFn = vi.fn(async () => new Response(JSON.stringify({ choices: [{ message: { content: 'từ API' } }] })))
   const e = routed(l, () => on, fetchFn as never)
-  expect((await e.load('/m.gguf', 32768, 4096)).contextSize).toBeGreaterThan(32768)
+  expect((await e.load('/m.gguf', 32768, 4096)).contextSize).toBe(32768)
   expect(l.load).not.toHaveBeenCalled()
   const tokens: string[] = []
   expect(await e.chat({ messages }, (t) => tokens.push(t))).toBe('từ API')

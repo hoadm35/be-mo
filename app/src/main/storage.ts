@@ -26,7 +26,7 @@ function audioBytesIn(dir: string): number {
   return total
 }
 
-/** Every saved meeting, newest first, with what it takes on disk. Trashed meetings are included: they still hold their audio. */
+/** Every saved meeting, newest first, with what it takes on disk. Meetings in the Trash are not listed (the store hides them) though they still hold their audio until they are purged. */
 export function listStored(d: Deps): StoredMeeting[] {
   return d.store.meetings({ limit: 100_000 }).map((m) => {
     const text = d.store.segments(m.id).reduce((n, s) => n + Buffer.byteLength(s.text), 0)

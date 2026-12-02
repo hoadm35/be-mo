@@ -143,6 +143,12 @@ const PHRASE_MIN_CHARS = 6
 const phraseKey = (s: string) => stripDiacritics(s).replace(/\s+/g, '')
 /** its syllables, marks off: Vietnamese words are written one syllable to a word */
 
+/** a word with its tone kept apart from the letters, so "hòa" and "hoà" (the mark put on another vowel) are the same word and "đang" and "đẳng" are not */
+const toneKey = (w: string): string => {
+  const d = w.normalize('NFD')
+  return d.replace(/[\u0300\u0301\u0303\u0309\u0323]/g, '') + '|' + (d.match(/[\u0300\u0301\u0303\u0309\u0323]/g) ?? []).join('')
+}
+
 /**
  * Terms spelled as the person typed them, put back where the transcript has the same phrase with the marks wrong.
  *
@@ -158,7 +164,7 @@ const phraseKey = (s: string) => stripDiacritics(s).replace(/\s+/g, '')
  */
 export function respellPhrases(text: string, terms: string[]): string {
   const cands = unique(terms)
-    .map((term) => ({ term, key: phraseKey(term), words: term.trim().split(/\s+/).length }))
+    .map((term) => ({ term, key: phraseKey(term), words: term.trim().split(/\s+/).length, spoken: term.trim().toLowerCase().split(/\s+/).map(toneKey) }))
     .filter((c) => c.key.length >= PHRASE_MIN_CHARS && c.words > 1)
     // the longest term first, so "Sun World Hòn Thơm" wins over "Hòn Thơm" where both could match
     .sort((a, b) => b.key.length - a.key.length)
@@ -175,6 +181,10 @@ export function respellPhrases(text: string, terms: string[]): string {
           if (window.some((p, k) => k % 2 === 0 && p === '')) continue
           const heard = phraseKey(window.filter((_, k) => k % 2 === 0).join(''))
           if (!heard || heard !== c.key) continue
+          // the marks are the tones, and they tell words apart ("đang" is not "đẳng"): a phrase of two words is only
+          // fixed in its capitals, and one of four words or more may be heard with another tone
+          const said = window.filter((_, k) => k % 2 === 0).map((w) => toneKey(w.toLowerCase()))
+          if (said.length !== c.spoken.length || said.filter((w, k) => w !== c.spoken[k]).length > (c.words >= 4 ? 1 : 0)) continue
           if (window.filter((_, k) => k % 2 === 0).join(' ') === c.term) continue
           parts.splice(i, span * 2 - 1, c.term)
         }
@@ -195,7 +205,8 @@ export function respell(text: string, w: MeetingWords): string {
   const terms = jargon.filter((x) => !/\s/.test(x) && x.length >= MIN_RESPELL)
   const people = unique([...w.names, ...jargon.filter((x) => /\s/.test(x))].flatMap((n) => n.split(/\s+/))).filter((x) => x.length >= MIN_RESPELL)
   const companies = unique([...terms, ...w.companies]).filter((x) => x.length >= MIN_RESPELL)
-  if (!people.length && !companies.length) return text
+  // the Vietnamese terms are mostly short syllables: with no name or company long enough, the phrases still run
+  if (!people.length && !companies.length) return respellPhrases(text, [...jargon, ...w.companies, ...w.names])
   const lowerOk = new Set(companies.filter((c) => !isWord(c)).map((c) => c.toLowerCase()))
   const targets = [...companies, ...people]
   // whole phrases first: a term run together or heard with the wrong marks is no single token off by one

@@ -27,7 +27,7 @@ export type SpeedDeps = {
 export type SetupDeps = {
   getHardware(): Promise<Hardware>
   /** Bé Mõ: stop on Windows and Linux with no usable graphics instead of falling to whisper small (localCheck.needsGpu) */
-  requireGpu?: boolean
+  requireGpu?: boolean | (() => boolean)
   /** the catalog in this build; never waits on the network */
   getCatalog(): Promise<Catalog>
   /** speech and notes models live in folders inside this one */
@@ -311,7 +311,8 @@ export class SetupController {
       const llm = pick(hw, catalog.models)
       const weak = tooWeak(hw, !!llm.recommended)
       if (!llm.recommended || weak) return this.set({ phase: 'error', fraction: 0, message: weak ?? '' })
-      const gpuless = this.deps.requireGpu ? needsGpu(hw) : null
+      const must = typeof this.deps.requireGpu === 'function' ? this.deps.requireGpu() : this.deps.requireGpu
+      const gpuless = must ? needsGpu(hw) : null
       if (gpuless) return this.set({ phase: 'error', fraction: 0, message: gpuless })
 
       // The first notes model is the starter when it downloads faster than the pick; otherwise the pick itself.
