@@ -7,6 +7,8 @@ set -e
 [ "$(uname)" = "Darwin" ] || exit 0
 cd "$(dirname "$0")/.."
 mkdir -p resources/bin
+# the helper's old name from before the rename: left in the folder it would be packed and fail signing
+rm -f resources/bin/yogurt-mcp
 for name in yogurt-mac yogurt-audio yogurt-mcp; do
   src=native/$name/main.swift
   plist=native/$name/Info.plist
