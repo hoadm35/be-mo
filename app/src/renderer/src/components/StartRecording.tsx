@@ -1,4 +1,5 @@
 import { openAudioUpload } from './AudioUpload'
+import { importCaptions, captionWords } from './CaptionImport'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Menu } from '@base-ui/react/menu'
@@ -106,6 +107,7 @@ export function StartRecording({ folderId, onUploaded, onGone, emptyActions, tes
           {choices.length > 0 && <Menu.Separator className="recording-menu-separator" />}
           <Menu.Item data-testid="recording-unattached" disabled={starting} onClick={() => void start(null)}><Mic className="flex-none" size={14} aria-hidden="true" />{t('New recording')}</Menu.Item>
           <Menu.Item data-testid="recording-upload" disabled={starting} onClick={() => { setOpen(false); void openAudioUpload(onUploaded) }}><Upload size={14} aria-hidden="true" />{t('Upload a file')}</Menu.Item>
+          <Menu.Item data-testid="recording-captions" disabled={starting} onClick={() => { setOpen(false); void importCaptions(onUploaded) }}><Upload size={14} aria-hidden="true" />{captionWords().menu}</Menu.Item>
         </Menu.Popup>
       </Menu.Positioner>
     </Menu.Portal>

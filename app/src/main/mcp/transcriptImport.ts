@@ -101,3 +101,34 @@ export function toSegments(meetingId: string, lines: Array<{ startMs: number; en
     return { meetingId, track: own ? 'me' as const : 'them' as const, startMs: l.startMs, endMs: l.endMs, speaker: own ? 'me' : l.speaker, text: l.text }
   })
 }
+
+/** .vtt and .srt files: what a meeting app (Teams, Zoom, Meet) or a video player saves as subtitles */
+export const isCaptionFile = (path: string) => /\.(vtt|srt)$/i.test(path)
+
+const CUE_TIME = /^(?:(\d{1,2}):)?(\d{2}):(\d{2})[.,](\d{1,3})\s+-->\s+(?:(\d{1,2}):)?(\d{2}):(\d{2})[.,](\d{1,3})/
+const cueMs = (h: string | undefined, m: string, s: string, f: string) => ((Number(h ?? 0) * 60 + Number(m)) * 60 + Number(s)) * 1000 + Number(f.padEnd(3, '0'))
+const entity = (s: string) => s.replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+
+/** Reads WebVTT or SRT cues: the time line starts a cue, the lines under it are its words, "<v Name>" or "Name:" names the speaker. */
+export function parseCaptions(text: string): ImportLine[] {
+  const out: ImportLine[] = []
+  const lines = text.replace(/^﻿/, '').split(/\r?\n/)
+  for (let i = 0; i < lines.length; i++) {
+    const m = CUE_TIME.exec(lines[i].trim())
+    if (!m) continue
+    const words: string[] = []
+    for (i++; i < lines.length && lines[i].trim(); i++) words.push(lines[i].trim())
+    i--
+    let speaker: string | null = null
+    const joined = words.join(' ')
+    const v = /<v(?:\.[^\s>]+)?\s+([^>]+)>/.exec(joined)
+    if (v) speaker = speakerOf(v[1])
+    let body = entity(joined.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim()
+    if (!v) {
+      const n = NAMED_ONLY.exec(body)
+      if (n && fewWords(n[1]) && n[2]) { speaker = speakerOf(n[1]); body = n[2].trim() }
+    }
+    if (body) out.push({ startMs: cueMs(m[1], m[2], m[3], m[4]), endMs: cueMs(m[5], m[6], m[7], m[8]), speaker, text: body })
+  }
+  return out
+}

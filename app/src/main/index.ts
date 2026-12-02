@@ -98,6 +98,7 @@ import { hookAutoExport } from './autoExportIpc'
 import { hookFolders } from './foldersIpc'
 import { granolaUsed } from './granola'
 import { hookGranola } from './granolaIpc'
+import { hookCaptionImport } from './captionsIpc'
 import { meetingImporter } from './mcp/importMeeting'
 import type { McpApp } from './mcp/server'
 import { hookMcp } from './mcp'
@@ -1160,6 +1161,7 @@ app.whenReady().then(() => {
     setSummaryTiming: v => preferences.setSummaryTiming(v),
   }
   const importer = meetingImporter({ store, me, app: meetingActions }, () => undefined, () => {})
+  hookCaptionImport({ window: () => win, save: a => importer.one(a) as { id: string } })
   hookGranola({
     settingsFile, usedGranola, window: () => win, save: importer.one,
     sourceIds: () => (store.db.prepare("SELECT source_id FROM meetings WHERE source = 'import' AND source_id GLOB 'granola:*'").all() as { source_id: string }[]).map(row => row.source_id),

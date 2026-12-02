@@ -133,7 +133,7 @@ it('uses the menu trigger for two live meetings, with live choices first, New re
   expect(render()!.props.open).toBe(true)
   expect(start).not.toHaveBeenCalled()
   const items = elements(tree).filter(el => el.type === Menu.Item)
-  expect(items.map(item => item.props.label)).toEqual(['Planning first', 'Planning second', 'Planning soon', undefined, undefined])
+  expect(items.map(item => item.props.label)).toEqual(['Planning first', 'Planning second', 'Planning soon', undefined, undefined, undefined])
   expect(renderToStaticMarkup(items[0].props.children as ReactNode)).toContain('Now')
   const soon = renderToStaticMarkup(items[2].props.children as ReactNode)
   expect(soon).toContain('in 8 min'); expect(soon).toContain('Robin Vale')

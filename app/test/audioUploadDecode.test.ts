@@ -12,12 +12,12 @@ const words=(...values:number[])=>{const b=Buffer.alloc(values.length*4);values.
 const box=(type:string,...body:Uint8Array[])=>{const bytes=Buffer.concat(body);return Buffer.concat([words(bytes.length+8),Buffer.from(type),bytes])}
 const full=(...body:Uint8Array[])=>Buffer.concat([words(0),...body])
 const desc=(tag:number,data:Uint8Array)=>Buffer.concat([Buffer.from([tag,data.length]),data])
-function aacFile(handler='soun') {
+function aacFile(handler='soun',video=false) {
  const ftyp=box('ftyp',Buffer.from('M4A '),words(0),Buffer.from('isom')),mdat=box('mdat',Buffer.from([1,2,3,4,5,6,7]))
  const config=desc(3,Buffer.concat([Buffer.from([0,1,0]),desc(4,Buffer.concat([Buffer.alloc(13),desc(5,Buffer.from([0x12,0x10]))]))]))
  const entry=Buffer.alloc(28);entry.writeUInt16BE(2,16);entry.writeUInt16BE(16,18);entry.writeUInt32BE(44100*65536,24)
  const stbl=box('stbl',box('stsd',full(words(1),box('mp4a',entry,box('esds',full(config))))),box('stsz',full(words(0,2,3,4))),box('stco',full(words(1,ftyp.length+8))),box('stsc',full(words(1,1,2,1))),box('stts',full(words(1,2,1024))))
- return Buffer.concat([ftyp,mdat,box('moov',box('mvhd',full(words(0,0,1000,47))),box('trak',box('mdia',box('mdhd',full(words(0,0,44100,2048))),box('hdlr',full(words(0),Buffer.from(handler),Buffer.alloc(12))),box('minf',stbl))))])
+ return Buffer.concat([ftyp,mdat,box('moov',box('mvhd',full(words(0,0,1000,47))),...(video?[box('trak',box('mdia',box('hdlr',full(words(0),Buffer.from('vide'),Buffer.alloc(12)))))]:[]),box('trak',box('mdia',box('mdhd',full(words(0,0,44100,2048))),box('hdlr',full(words(0),Buffer.from(handler),Buffer.alloc(12))),box('minf',stbl))))])
 }
 it('reads AAC config, chunk offsets, individual sample sizes and timestamps from M4A',async()=>{
  const audio=await m4a(reader(aacFile()));expect(audio.config).toMatchObject({codec:'mp4a.40.2',sampleRate:44100,numberOfChannels:2})
@@ -143,4 +143,10 @@ it('batches decoded frames without losing samples or exceeding the main write li
  try{const chunks:Float32Array[]=[];await decodeAudioUpload(source(bytes),async p=>{chunks.push(p.slice())},new AbortController().signal)
  expect(chunks.length).toBeLessThan(5);expect(chunks.reduce((n,p)=>n+p.length,0)).toBe(Math.floor(128*1152*16000/44100));expect(chunks.every(p=>p.length<=65536&&p.every(Number.isFinite))).toBe(true)
  }finally{vi.unstubAllGlobals()}
+})
+
+it('reads the sound of an MP4 video: the video track is skipped, the one audio track is used',async()=>{
+ const audio=await m4a(reader(aacFile('soun',true)));expect(audio.config).toMatchObject({codec:'mp4a.40.2',sampleRate:44100,numberOfChannels:2})
+ const packets=[];for await(const p of audio.packets)packets.push(p)
+ expect(packets.map(p=>Array.from(p.data))).toEqual([[1,2,3],[4,5,6,7]])
 })

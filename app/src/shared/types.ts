@@ -252,6 +252,10 @@ export type YogurtApi = {
     show(): void
   }
   /** a meeting's recording, played at yogurt-audio://<meetingId>/<track> */
+  captions: {
+    /** pick a .vtt/.srt file and make a meeting from it; null when the picker was cancelled */
+    import(): Promise<{ id: string } | { error: 'type' | 'empty' | 'big' } | null>
+  }
   audioUpload: {
     pick(): Promise<AudioUploadFile | null>
     inspect(token: string): Promise<number>

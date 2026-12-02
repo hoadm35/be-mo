@@ -163,6 +163,7 @@ const api: YogurtApi = {
     save: (id, side) => ipcRenderer.invoke('share:save', id, side),
   },
   audioUpload,
+  captions: { import: () => ipcRenderer.invoke('captions:import') },
   audio: {
     delete: (id) => ipcRenderer.invoke('audio:delete', id),
     onDeleted: (cb) => {
