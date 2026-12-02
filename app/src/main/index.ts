@@ -71,7 +71,7 @@ import { hookCallNames, type Watch } from './callNames'
 import { helperWatch, killAllWatches } from './callNames/watch'
 import { macFullName } from './user'
 import { setJargon, setOwnerName } from './vocab'
-import { cleanJargon } from '../shared/jargon'
+import { activeTerms, cleanGroups, cleanJargon } from '../shared/jargon'
 import { setGenericTitles } from './titles'
 import { installAppMenu } from './appMenu'
 import { backendOrder, engineShim, SHIM, UtilityEngine } from './engine'
@@ -724,7 +724,8 @@ app.whenReady().then(() => {
   })
   const me = () => loadSettings(settingsFile).myName?.trim() || macName()
   setOwnerName(me)
-  setJargon(() => cleanJargon(loadSettings(settingsFile).jargon))
+  // only the picked group's terms, beside the always-on list: another group's terms harm a meeting they don't belong to
+  setJargon(() => { const s = loadSettings(settingsFile); return activeTerms(cleanGroups(s.jargonGroups), s.activeGroup, cleanJargon(s.jargon)) })
   // names from the call: the call app is read while a meeting records, and each line of the other side gets the name talking then
   const callNames = hookCallNames({
     store, watch: !caps.callNames ? () => ({ stop() {} }) : isFake() ? fakeCallWatch : helperWatch(helperPath), myNames: () => [me(), macName()],

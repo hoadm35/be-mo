@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { betaOn } from '../shared/beta'
+import type { JargonGroup } from '../shared/jargon'
 import { isLocale } from '../shared/i18n'
 import { spokenOf, type Spoken } from '../shared/spoken'
 import type { TranscriptionTiming, SummaryTiming } from '../shared/types'
@@ -74,8 +75,12 @@ export type Settings = { theme?: 'light' | 'dark'; language?: string; /** what t
   hiddenCalendarIds?: string[]
   /** Hide events without a call link; off unless enabled. */
   hideEventsWithoutCallLink?: boolean
-  /** names, products and acronyms to spell right in transcripts and notes (shared/jargon.ts) */
+  /** names, products and acronyms to spell right in transcripts and notes, in every meeting (shared/jargon.ts) */
   jargon?: string[]
+  /** terms grouped by the kind of meeting they belong to; only the picked group reaches a meeting (shared/jargon.ts) */
+  jargonGroups?: JargonGroup[]
+  /** the group picked for new meetings; none means only the always-on list above */
+  activeGroup?: string
   /** the language people speak in meetings: English only unless 'multi' or another language's code (shared/spoken.ts) */
   spoken?: Spoken
   /** the default for newly written summaries; the meeting's language when left out */
