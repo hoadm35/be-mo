@@ -5,7 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { ChecksumError, DiskSpaceError, ensureFile, fileNameFor, isVerified, partialDownloadGB, type DownloadDeps } from './downloader'
 import type { SetupState } from '../shared/types'
 import { t } from '../shared/i18n'
-import { tooSlow, tooWeak } from './localCheck'
+import { needsGpu, tooSlow, tooWeak } from './localCheck'
 import type { Spoken } from '../shared/spoken'
 
 /** What the speed check found on one computer (speedKey): the model kept (null: none keeps up) and each one's time over the clip's length */
@@ -26,6 +26,8 @@ export type SpeedDeps = {
 
 export type SetupDeps = {
   getHardware(): Promise<Hardware>
+  /** Bé Mõ: stop on Windows and Linux with no usable graphics instead of falling to whisper small (localCheck.needsGpu) */
+  requireGpu?: boolean
   /** the catalog in this build; never waits on the network */
   getCatalog(): Promise<Catalog>
   /** speech and notes models live in folders inside this one */
@@ -309,6 +311,8 @@ export class SetupController {
       const llm = pick(hw, catalog.models)
       const weak = tooWeak(hw, !!llm.recommended)
       if (!llm.recommended || weak) return this.set({ phase: 'error', fraction: 0, message: weak ?? '' })
+      const gpuless = this.deps.requireGpu ? needsGpu(hw) : null
+      if (gpuless) return this.set({ phase: 'error', fraction: 0, message: gpuless })
 
       // The first notes model is the starter when it downloads faster than the pick; otherwise the pick itself.
       const starter = llm.starter && llm.starter.build.sizeGB < llm.recommended.build.sizeGB ? llm.starter : llm.recommended

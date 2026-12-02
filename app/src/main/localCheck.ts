@@ -29,3 +29,19 @@ export function tooSlow(os: string): string {
     ? t("Yogurt runs entirely on your computer, and this one can't write down a meeting as fast as people talk. Updating your graphics driver may help. Otherwise it needs a faster processor, or graphics it can use.")
     : t("Yogurt runs entirely on your computer, and this one can't write down a meeting as fast as people talk. Installing the driver for your graphics card may help. Otherwise it needs a faster processor, or graphics it can use.")
 }
+
+/**
+ * Bé Mõ: Windows and Linux with no graphics the engines can use (no Vulkan driver). The only speech model left there is
+ * whisper small, measured on a real Vietnamese meeting as unusable (21 right of 87 company names and words against 68
+ * for turbo), so setup stops here rather than give a transcript that looks right and isn't. Plain Vietnamese, not t():
+ * Bé Mõ speaks Vietnamese and English only and the 32-language table is Yogurt's.
+ */
+export function noGpu(os: string): string {
+  const fix = os === 'win32' ? 'Cập nhật driver card đồ hoạ (cần hỗ trợ Vulkan)' : 'Cài driver Vulkan cho card đồ hoạ'
+  return `Bé Mõ cần GPU hoặc card đồ hoạ tích hợp có hỗ trợ Vulkan để nhận dạng tiếng Việt đủ chính xác. Máy này không có, và model còn lại (small) cho transcript sai nhiều nên Bé Mõ không dùng. ${fix}, rồi mở lại Bé Mõ.`
+}
+
+/** The message when this computer has no usable graphics (Windows and Linux only; a Mac always has Metal), else null */
+export function needsGpu(hw: Hardware): string | null {
+  return hw.os !== 'darwin' && hw.gpu.kind === 'none' ? noGpu(hw.os) : null
+}
