@@ -118,6 +118,10 @@ export type YogurtApi = {
     trash(id: string): Promise<'trashed' | 'recording' | 'save-pending' | 'missing' | 'failed'>
     /** back from the Trash, in its folders as before */
     restore(id: string): Promise<void>
+    /** every saved meeting with the space its audio and text take (Settings → Storage) */
+    stored(): Promise<StoredMeeting[]>
+    /** deleted for good: audio, transcript and notes; busy: ones left alone because they are recording or being worked on */
+    deleteStored(ids: string[]): Promise<{ deleted: string[]; busy: string[] }>
     /** what is in the Trash, the last moved there first (trashedAt set on each) */
     trashed(): Promise<MeetingCard[]>
     /** every meeting in the Trash deleted for good; failed: ones that couldn't go now */
@@ -553,3 +557,5 @@ export type ConversationSummary = { id: string; title: string; updatedAt: number
 export type McpStatus = { enabled: boolean; changes: boolean; clients: string[]; command: string }
 /** Settings → Updates. available: this build updates itself (not in development or a preview); next: the version found */
 export type UpdateStatus = { version: string; available: boolean; on: boolean; state: 'idle' | 'checking' | 'latest' | 'downloading' | 'ready' | 'error'; next?: string; dismissed?: boolean }
+
+export type StoredMeeting = { id: string; title: string; date: number; durationMs: number; audioBytes: number; textBytes: number }

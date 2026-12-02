@@ -61,6 +61,7 @@ import { Watcher } from './watch'
 import { createPrompts } from './prompts'
 import { activeMeeting, bindMeetingApp, changeAttendee, getMeeting, initMeetings, onMeetingBound, onMeetingChange, onMeetingStart, onMeetingStop, onMeetingStopSaved, createFolderNote, publishMeetingChange, refreshEventSnapshots, linkEvent, unlinkEvent, prepareMeeting, startPreparedMeeting, resumeMeeting, pauseMeetingClock, renameMeeting, retryStopSave, setAttendees, startMeeting, stopMeeting, stopSavePending, withStopState } from './meeting'
 import { deleteMeeting } from './deleteMeeting'
+import { deleteStored, listStored } from './storage'
 import { emptyTrash, moveToTrash, purgeTrash } from './trash'
 import { isId, text, rewriteNote } from './ipcArgs'
 import { hookMics } from './mics'
@@ -1360,6 +1361,14 @@ app.whenReady().then(() => {
     },
   })
   ipcMain.handle('meetings:delete', (_e, id: unknown) => removeForGood(id))
+  // Settings → Storage: what each saved meeting takes, and deleting the ones the person ticks (never automatic)
+  ipcMain.handle('storage:list', () => listStored({ store, dirOf: meetingDir }))
+  ipcMain.handle('storage:delete', (_e, ids: unknown) => Array.isArray(ids) && ids.length <= 1000 && ids.every(isId)
+    ? deleteStored(ids, {
+      busy: (id) => { const m = store.meeting(id); return !m || m.state === 'recording' || transcriptOpen(id) || savedTranscriptions.owns(id) || !!m.transcriptionPending },
+      remove: removeForGood,
+    })
+    : { deleted: [], busy: [] })
   // Delete in a list or a note: to the Trash, kept until restored or deleted for good there (30 days at most)
   const trashMeeting = (id: unknown) => id === resumingId ? 'failed' as const : isId(id) && stopSavePending(id) ? 'save-pending' as const : moveToTrash(id, {
     store,
