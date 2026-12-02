@@ -139,5 +139,8 @@ export function updateSettings(path: string, patch: Partial<Settings>): Settings
   return next
 }
 
-/** The language picked in Settings; the computer's when none (or one Yogurt no longer has) */
-export const localeOf = (s: Settings, system: string): string => (isLocale(s.language) ? s.language : system)
+/** Bé Mõ is a Vietnamese tool: Vietnamese is the interface's language until the person picks another in Settings. */
+export const DEFAULT_LOCALE = 'vi'
+
+/** The language picked in Settings; Vietnamese when none (or one Bé Mõ no longer has). The computer's locale is not used: see DEFAULT_LOCALE. */
+export const localeOf = (s: Settings, _system: string): string => (isLocale(s.language) ? s.language : DEFAULT_LOCALE)

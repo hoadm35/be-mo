@@ -1,5 +1,5 @@
-appId: so.yogurt.app
-productName: Yogurt
+appId: vn.hoadm.bemo
+productName: Bé Mõ
 copyright: Copyright © 2026 Frigade
 # GitHub Releases: every v* tag builds Mac, Windows and Linux (.github/workflows/release.yml).
 # Fixed file names, so releases/latest/download/Yogurt-mac-arm64.dmg (and the Windows and Linux ones) point at the newest.
