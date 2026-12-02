@@ -4,6 +4,7 @@ import { REWRITE_NOTE_MAX } from '../../shared/rewriteNote'
 import type { Person, Segment } from '../store'
 import { LOCALES } from '../../shared/i18n'
 import { respell, spellingLine, type MeetingWords } from '../vocab'
+import { minutesPrompt } from './minutes'
 
 /**
  * Enhanced notes: the person's own notes plus the transcript, written up by the notes model as Markdown.
@@ -71,6 +72,8 @@ type PromptInput = {
   oneMic?: boolean
   /** a room whose voices were told apart: every line is a "Speaker", none says "You" (worked out from the transcript when left out) */
   noYou?: boolean
+  /** 'vi': write the notes as Vietnamese minutes in four fixed sections (minutes.ts) instead of topics + Next steps */
+  minutesTemplate?: 'vi'
 }
 
 /**
@@ -132,6 +135,7 @@ export function enhancePrompt(i: PromptInput): string {
     ...(i.spelling ? [i.spelling] : []),
     '- Markdown only. Start right away with the first "## " topic: no title, no introduction, nothing after the last bullet.',
     '- Notes are about the work: customers, deals and prices, numbers, plans, problems, launches, what each person is working on, what was decided. Leave out what was off topic: small talk, greetings, weekends and trips, hobbies, side projects, jokes, gear, errands and other personal chat, and talk about the call itself. Something personal goes in only if the meeting was about it.',
+    ...(i.minutesTemplate ? [minutesPrompt(i.minutesTemplate, i.spelling ?? '')] : [
     '- One "## " section per topic, most important first, each named after what it is about in a few specific words (like "Pricing for Acme renewal" or "Desktop app launch", never "Discussion", "Updates" or "Topic 1"). Bring together what was said about one topic at different times. When people took turns giving their own updates, a section per person, like "## Maya\'s updates", works well.',
     '- Under each topic, "- " bullets with real substance: what was said, found, proposed or decided, and why. Keep the concrete details: names of customers and companies, numbers, prices, dates, tools, and who said it when that matters. A bullet is one full point of up to about 20 words, starting with the point (never "The team discussed"). More detail goes in "  - " bullets under it.',
     '- A decision or an open question goes in its topic, said plainly ("Decided: no paid placements for now").',
@@ -153,6 +157,7 @@ export function enhancePrompt(i: PromptInput): string {
     '- <point>',
     '## Next steps',
     '- **<Name>:** <task>, by <when>',
+    ]),
     ...rewriteInstruction(i.note),
   ].join('\n')
 }
@@ -393,7 +398,7 @@ export async function enhance(input: EnhanceInput, llm: Llm, onToken: (text: str
   let first = Infinity, last = -Infinity
   for (const s of input.segments) { first = Math.min(first, s.startMs); last = Math.max(last, s.endMs) }
   const minutes = input.segments.length ? (last - first) / 60_000 : undefined
-  const base = { note: input.note, title: input.meeting.title, attendees: input.meeting.attendees, mine: input.mine, language, summaryLanguage, minutes, me: input.me, spelling: input.words && spellingLine(input.words), oneMic: oneMic(input.segments) }
+  const base = { note: input.note, title: input.meeting.title, attendees: input.meeting.attendees, mine: input.mine, language, summaryLanguage, minutes, me: input.me, spelling: input.words && spellingLine(input.words), oneMic: oneMic(input.segments), minutesTemplate: (input.summaryLanguage || input.language) === 'vi' ? 'vi' as const : undefined }
   const segments = input.words ? input.segments.map((x) => ({ ...x, text: respell(x.text, input.words!) })) : input.segments
   let transcript = transcriptText(segments)
   // worked out here, from the lines themselves: once a long meeting is notes on its parts there are none to tell by

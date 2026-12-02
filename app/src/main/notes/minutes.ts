@@ -1,0 +1,23 @@
+/**
+ * Mẫu biên bản họp tiếng Việt: bốn mục theo thứ tự cố định. Thay cho phần "chủ đề + Next steps" của enhancePrompt
+ * khi người dùng ghi chú bằng tiếng Việt. Ngôn ngữ khác trả về chuỗi rỗng (dùng mẫu gốc).
+ */
+export function minutesPrompt(language: string, spelling: string): string {
+  if (language !== 'vi') return ''
+  return [
+    '- Viết biên bản bằng tiếng Việt, đúng bốn mục dưới đây, theo đúng thứ tự, tiêu đề mục giữ nguyên. Mục nào không có nội dung thì ghi "Không có", không bỏ mục.',
+    '- Chỉ dùng điều đã được nói hoặc đã gõ. Không bịa số liệu, tên, ngày.',
+    '- Việc cần làm: mỗi dòng một việc, ghi "**Tên người phụ trách:** việc, hạn (nếu có nói)". Tên lấy từ danh sách người dự họp hoặc từ chính transcript; không đoán. Chỗ nào transcript không rõ ai nhận thì ghi "chưa rõ người phụ trách".',
+    ...(spelling ? [spelling] : []),
+    '',
+    'Khuôn biên bản (giữ nguyên các tiêu đề):',
+    '## Nội dung chính',
+    '- <ý chính, theo chủ đề, kèm số liệu cụ thể>',
+    '## Quyết định đã thống nhất',
+    '- <quyết định, nói rõ ràng>',
+    '## Việc cần làm',
+    '- **<Tên>:** <việc>, hạn <khi nào>',
+    '## Vấn đề còn treo',
+    '- <câu hỏi hoặc việc chưa chốt>',
+  ].join('\n')
+}
