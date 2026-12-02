@@ -1,0 +1,15 @@
+import { expect, test } from 'vitest'
+import { isSilenceGuess, isSubtitleCredit } from '../src/main/asr/hallucination'
+
+test('câu quảng cáo kênh YouTube whisper bịa ra khi gặp im lặng bị bỏ, dù âm thanh thế nào', () => {
+  for (const l of ['Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những', 'Hãy đăng ký kênh để không bỏ lỡ những video hấp dẫn', 'Đăng ký kênh để ủng hộ mình nhé'])
+    expect(isSubtitleCredit(l), l).toBe(true)
+})
+test('các câu kết video tiếng Việt là đoán bừa trên âm thanh yên tĩnh', () => {
+  for (const l of ['video hấp dẫn.', 'Cảm ơn các bạn đã theo dõi.', 'Hẹn gặp lại các bạn trong những video tiếp theo', 'Cảm ơn các bạn đã xem video'])
+    expect(isSilenceGuess(l), l).toBe(true)
+})
+test('câu nói thật trong cuộc họp không bị bỏ', () => {
+  for (const l of ['Đăng ký quyền SAP cho anh Hưng', 'Cảm ơn anh đã hỗ trợ', 'Mình đăng ký lịch họp nhé'])
+    expect(isSubtitleCredit(l) || isSilenceGuess(l), l).toBe(false)
+})

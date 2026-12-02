@@ -39,7 +39,7 @@ test('máy có GPU tích hợp: không bị chặn', async () => {
   const c = await run(igpu, true)
   expect(c.state.phase).not.toBe('error')
 })
-test('không bật requireGpu thì giữ hành vi gốc của Yogurt', async () => {
+test('không bật requireGpu thì giữ hành vi gốc của Bé Mõ', async () => {
   const c = await run(noGraphics)
   expect(c.state.message ?? '').not.toBe(noGpu('win32'))
 })

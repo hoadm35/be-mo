@@ -6,10 +6,10 @@ it('reopens the exact installed Mac bundle through Launch Services without inher
 })
 it('leaves development and non-Mac relaunches to Electron', () => {
   expect(relaunchOptions('darwin', false, '/dev/Electron.app/Contents/MacOS/Electron')).toBeUndefined()
-  expect(relaunchOptions('win32', true, 'C:\\Yogurt.exe')).toBeUndefined()
+  expect(relaunchOptions('win32', true, 'C:\\Bé Mõ.exe')).toBeUndefined()
 })
 
-it('Linux starts the AppImage itself again: its mount goes away when Yogurt quits', () => {
+it('Linux starts the AppImage itself again: its mount goes away when Bé Mõ quits', () => {
   expect(relaunchOptions('linux', true, '/tmp/.mount_abc/yogurt', '/home/sam/Yogurt.AppImage')).toEqual({ execPath: '/home/sam/Yogurt.AppImage' })
   expect(relaunchOptions('linux', true, '/usr/bin/yogurt')).toBeUndefined()
 })

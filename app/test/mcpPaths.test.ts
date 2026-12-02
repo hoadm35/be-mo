@@ -9,7 +9,7 @@ const dirs: string[] = []
 afterEach(() => { dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })) })
 const tmp = () => { const d = mkdtempSync(join(tmpdir(), 'yogurt-mcp-paths-')); dirs.push(d); return d }
 
-describe('where AI apps reach Yogurt', () => {
+describe('where AI apps reach Bé Mõ', () => {
   it('is the socket in the profile folder on a Mac, as it always was', () => {
     expect(mcpAddress('darwin', '/Users/sam/Library/Application Support/Yogurt', 'ab12')).toBe('/Users/sam/Library/Application Support/Yogurt/mcp.sock')
   })
@@ -17,18 +17,18 @@ describe('where AI apps reach Yogurt', () => {
     expect(mcpAddress('linux', '/home/sam/.config/Yogurt', 'ab12')).toBe('/home/sam/.config/Yogurt/mcp.sock')
   })
   it('is a named pipe on Windows, named afresh each launch so no one else can take the name first', () => {
-    expect(mcpAddress('win32', 'C:\\Users\\sam\\AppData\\Roaming\\Yogurt', 'ab12')).toBe('\\\\.\\pipe\\yogurt-mcp-ab12')
+    expect(mcpAddress('win32', 'C:\\Users\\sam\\AppData\\Roaming\\Bé Mõ', 'ab12')).toBe('\\\\.\\pipe\\yogurt-mcp-ab12')
   })
 })
 
-// #156: each AI-app start of a second Yogurt wrote its own pipe's name, then quit, leaving the helper a pipe that was gone
+// #156: each AI-app start of a second Bé Mõ wrote its own pipe's name, then quit, leaving the helper a pipe that was gone
 describe('the pipe name file (Windows)', () => {
-  it('is written by the Yogurt that holds the single-instance lock', () => {
+  it('is written by the Bé Mõ that holds the single-instance lock', () => {
     const d = tmp()
     expect(publishPipe('win32', d, '\\\\.\\pipe\\yogurt-mcp-first', true)).toBe(true)
     expect(readFileSync(join(d, PIPE_FILE), 'utf8')).toBe('\\\\.\\pipe\\yogurt-mcp-first')
   })
-  it('is never overwritten by a second Yogurt that is handing off to the running one', () => {
+  it('is never overwritten by a second Bé Mõ that is handing off to the running one', () => {
     const d = tmp()
     publishPipe('win32', d, '\\\\.\\pipe\\yogurt-mcp-first', true)
     expect(publishPipe('win32', d, '\\\\.\\pipe\\yogurt-mcp-second', false)).toBe(false)
@@ -42,12 +42,12 @@ describe('the pipe name file (Windows)', () => {
   })
 })
 
-describe('what the helper opens when Yogurt is closed', () => {
-  it('is nothing to record on a Mac (it opens Yogurt by its bundle id)', () => {
+describe('what the helper opens when Bé Mõ is closed', () => {
+  it('is nothing to record on a Mac (it opens Bé Mõ by its bundle id)', () => {
     expect(launchCommand('darwin', true, '/Applications/Yogurt.app/Contents/MacOS/Yogurt', {})).toBeUndefined()
   })
-  it('is the installed Yogurt.exe on Windows', () => {
-    const exe = 'C:\\Users\\sam\\AppData\\Local\\Programs\\Yogurt\\Yogurt.exe'
+  it('is the installed Bé Mõ.exe on Windows', () => {
+    const exe = 'C:\\Users\\sam\\AppData\\Local\\Programs\\Bé Mõ\\Bé Mõ.exe'
     expect(launchCommand('win32', true, exe, {})).toBe(exe)
   })
   it('is the AppImage on Linux, wherever it was started from this time', () => {
@@ -59,12 +59,12 @@ describe('what the helper opens when Yogurt is closed', () => {
     expect(launchCommand('win32', false, 'C:\\dev\\electron.exe', {})).toBeUndefined()
     expect(launchCommand('linux', false, '/dev/electron', { APPIMAGE: '/x.AppImage' })).toBeUndefined()
   })
-  it('starts without a window when the helper asks, a Mac too (an AI app session no longer pops Yogurt up, #54)', () => {
-    expect(startedHidden('win32', ['Yogurt.exe', '--hidden'])).toBe(true)
+  it('starts without a window when the helper asks, a Mac too (an AI app session no longer pops Bé Mõ up, #54)', () => {
+    expect(startedHidden('win32', ['Bé Mõ.exe', '--hidden'])).toBe(true)
     expect(startedHidden('linux', ['yogurt', '--hidden'])).toBe(true)
     expect(startedHidden('linux', ['yogurt'])).toBe(false)
-    expect(startedHidden('darwin', ['Yogurt', '--hidden'])).toBe(true)
-    expect(startedHidden('darwin', ['Yogurt'])).toBe(false)
+    expect(startedHidden('darwin', ['Bé Mõ', '--hidden'])).toBe(true)
+    expect(startedHidden('darwin', ['Bé Mõ'])).toBe(false)
   })
 })
 

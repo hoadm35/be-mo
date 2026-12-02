@@ -65,7 +65,7 @@ test('I5: kiểm tra GPU hỏng/quá giờ (chưa biết có GPU hay không) th�
   expect((await gate(() => false)).state.message ?? '').not.toContain('Vulkan')
   expect((await gate(() => true)).state.phase).toBe('error')
 })
-test('I6: bản đóng gói không tự cập nhật từ Yogurt và không dùng chung thư mục dữ liệu', () => {
+test('I6: bản đóng gói không tự cập nhật từ Bé Mõ và không dùng chung thư mục dữ liệu', () => {
   expect(readFileSync(join(__dirname, '../electron-builder.yml'), 'utf8')).not.toMatch(/FrigadeHQ|repo: yogurt/)
-  expect(readFileSync(join(__dirname, '../src/main/paths.ts'), 'utf8')).not.toMatch(/'appData'\), 'Yogurt'\)/)
+  expect(readFileSync(join(__dirname, '../src/main/paths.ts'), 'utf8')).not.toMatch(/'appData'\), 'Bé Mõ'\)/)
 })

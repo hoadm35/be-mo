@@ -65,6 +65,8 @@ const GUESSES = new Set([
   'thank you bye', 'bye', 'bye bye', 'please subscribe', 'like and subscribe', 'for more information visit www fema org',
   'subtitles by the amara org community', 'untertitel der amara org community', 'sous titres réalisés para la communauté d amara org',
   'sous titres réalisés par la communauté d amara org', 'ご視聴ありがとうございました', 'продолжение следует',
+  // Vietnamese video endings
+  'video hấp dẫn', 'cảm ơn các bạn đã theo dõi', 'cảm ơn các bạn đã xem video', 'cảm ơn các bạn đã theo dõi và hẹn gặp lại', 'hẹn gặp lại các bạn trong những video tiếp theo', 'hẹn gặp lại các bạn trong video tiếp theo',
 ].map((x) => tokens(x).join(' ')))
 
 /** One of whisper's stock lines for silence. Only dropped where the audio was not clearly speech: people do say thank you. */
@@ -81,6 +83,9 @@ const CREDITS = [
   /^sous[- ]titr(?:age|es?)(?!\p{L})(?!\s+(?:sont|est|en|du|de la|pour)(?!\p{L}))/iu, /^sottotitoli (?:creati|a cura|di|e revisione)(?!\p{L})/iu,
   /^subtítulos (?:realizados|por|hechos|creados)(?!\p{L})/iu, /^legendas (?:pela|por|feitas)(?!\p{L})/iu, /^napisy (?:wykonane|stworzone|przygotowa)/iu,
   /^ondertiteling (?:door|van)(?!\p{L})/iu, /^字幕(?:由|提供|制作|製作)/u,
+  // Vietnamese: the channel pitch at the end of a video ("Hãy subscribe cho kênh … để không bỏ lỡ những video hấp dẫn")
+  /^(?:hãy\s+)?(?:subscribe|đăng ký|đăng kí)\s+(?:cho\s+)?kênh(?!\p{L})/iu,
+  /^đăng ký kênh để/iu,
 ]
 /** short: a credit is a name or two after its words (in characters, since Chinese has no spaces) */
 const CREDIT_MAX_CHARS = 80

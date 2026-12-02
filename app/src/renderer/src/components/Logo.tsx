@@ -1,22 +1,18 @@
 import tile from '../../../../build/icons/128x128.png'
-import { MARK, MARK_FIT, WORD } from '../../../shared/logo'
+import mascot from '../assets/brand/mascot.png'
 
-/** The Yogurt mark. */
-export function Logo({ size = 28, className = 'text-accent' }: { size?: number; className?: string }) {
-  return (
-    <svg data-testid="logo" role="img" aria-label="Yogurt" width={size} height={size} viewBox="0 0 100 100" className={`shrink-0 ${className}`}>
-      <path fill="currentColor" fillRule="evenodd" transform={MARK_FIT} d={MARK} />
-    </svg>
-  )
+/** The Bé Mõ mascot. className is kept for callers that tint a mark; the mascot has its own colours. */
+export function Logo({ size = 28, className = '' }: { size?: number; className?: string }) {
+  return <img data-testid="logo" src={mascot} alt="Bé Mõ" width={size} height={size} draggable={false} className={`shrink-0 object-contain ${className.replace(/\btext-\S+/g, '')}`} />
 }
 
-/** The mark with the name next to it, as on the website. Sized by its height. */
+/** The mascot with the name next to it. Sized by its height. */
 export function Wordmark({ height = 32 }: { height?: number }) {
   return (
-    <svg data-testid="wordmark" role="img" aria-label="Yogurt" height={height} width={height * 786.465752994 / 177.905} viewBox="0 0 786.465752994 177.905" fillRule="evenodd" className="shrink-0">
-      <path fill="var(--accent)" transform="translate(-24.470906765 -0.0254777349527) scale(0.470594360865)" d={MARK} />
-      <path className="fill-[#1C1C1E] dark:fill-[#F2F2F3]" transform="translate(209.465752994 0.905) scale(1)" d={WORD} />
-    </svg>
+    <span data-testid="wordmark" role="img" aria-label="Bé Mõ" className="inline-flex shrink-0 items-center gap-2" style={{ height }}>
+      <img src={mascot} alt="" height={height} width={height} draggable={false} className="object-contain" />
+      <span className="font-extrabold leading-none tracking-tight text-[#1C1C1E] dark:text-[#F2F2F3]" style={{ fontSize: height * 0.82 }}>Bé Mõ</span>
+    </span>
   )
 }
 

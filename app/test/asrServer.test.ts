@@ -117,7 +117,7 @@ describe.skipIf(process.platform === 'win32')('whisper server', () => {
   })
 
   // #127: quitting killed a whisper-server still loading; that kill was taken for a graphics driver crash
-  it('killed by Yogurt while loading (quitting) is not a graphics card failure', async () => {
+  it('killed by Bé Mõ while loading (quitting) is not a graphics card failure', async () => {
     const bin = fakeBinary(1500)
     const args = () => JSON.parse(readFileSync(join(bin, '../args'), 'utf8')) as string[]
     const off = vi.fn()
