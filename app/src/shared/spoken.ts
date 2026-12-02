@@ -18,7 +18,7 @@ export type Spoken = 'multi' | (typeof WHISPER_CODES)[number]
 export const WHISPER_LANGUAGES = WHISPER_CODES.length
 
 export const isSpoken = (v: unknown): v is Spoken => v === 'multi' || (WHISPER_CODES as readonly unknown[]).includes(v)
-export const spokenOf = (v: unknown): Spoken => (isSpoken(v) ? v : 'en')
+export const spokenOf = (v: unknown): Spoken => (isSpoken(v) ? v : 'vi')
 /** what whisper is told for each chunk: the language picked, or nothing (it detects, then keeps each track's language) */
 export const whisperLanguage = (s: Spoken): string | undefined => (s === 'multi' ? undefined : s)
 

@@ -6,18 +6,18 @@ import { WHISPER_LANGUAGES, pickableLanguages, spokenLanguageName, spokenOf, whi
 import { loadSettings, spokenSetting, updateSettings } from '../src/main/settings'
 
 describe('the spoken language setting', () => {
-  it('is English only unless Multi-language was picked', () => {
-    expect(spokenOf(undefined)).toBe('en')
+  it('is Vietnamese unless another language or Multi-language was picked', () => {
+    expect(spokenOf(undefined)).toBe('vi')
     expect(spokenOf('en')).toBe('en')
     expect(spokenOf('multi')).toBe('multi')
-    expect(spokenOf('klingon')).toBe('en')
-    expect(spokenSetting({})).toBe('en')
+    expect(spokenOf('klingon')).toBe('vi')
+    expect(spokenSetting({})).toBe('vi')
     expect(spokenSetting({ spoken: 'multi' })).toBe('multi')
   })
   it('can be one other language whisper knows', () => {
     expect(spokenOf('es')).toBe('es')
     expect(spokenOf('haw')).toBe('haw')
-    expect(spokenOf('es-ES')).toBe('en')
+    expect(spokenOf('es-ES')).toBe('vi')
     expect(spokenSetting({ spoken: 'es' })).toBe('es')
     expect(WHISPER_LANGUAGES).toBe(99)
   })
@@ -42,9 +42,9 @@ describe('the spoken language setting', () => {
     // @ts-expect-error not a language whisper knows
     const unknown: Spoken = 'klingon'
     expect(known.map(spokenOf)).toEqual(known)
-    expect(spokenOf(unknown)).toBe('en')
+    expect(spokenOf(unknown)).toBe('vi')
   })
-  it('English only is the default, so only Multi-language is written down', () => {
+  it('Vietnamese is the default, so it is not written down', () => {
     const file = join(mkdtempSync(join(tmpdir(), 'yogurt-spoken-')), 'settings.json')
     updateSettings(file, { spoken: 'multi' })
     expect(loadSettings(file).spoken).toBe('multi')

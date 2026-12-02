@@ -148,7 +148,7 @@ export function hookPreferences(d: { file: string; permissions: Permissions; ask
   // English only is the default, so only Multi-language or another language is written down; true: saved
   const setSpoken = (v: unknown): boolean => {
     if (!isSpoken(v)) return false
-    updateSettings(d.file, { spoken: v === 'en' ? undefined : v })
+    updateSettings(d.file, { spoken: v === 'vi' ? undefined : v })
     d.onSpoken?.(v)
     return true
   }
