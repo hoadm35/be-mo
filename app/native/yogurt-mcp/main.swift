@@ -12,7 +12,7 @@ signal(SIGPIPE, SIG_IGN)
 func fail(_ s: String) -> Never { FileHandle.standardError.write((s + "\n").data(using: .utf8)!); exit(1) }
 
 let env = ProcessInfo.processInfo.environment
-let profile = env["YOGURT_USER_DATA"] ?? (NSHomeDirectory() + "/Library/Application Support/Bé Mõ")
+let profile = env["YOGURT_USER_DATA"] ?? (NSHomeDirectory() + "/Library/Application Support/BeMo")
 let path = profile + "/mcp.sock"
 /// Bé Mõ leaves this in the profile when the person quits it, and removes it when they open it again (#147)
 let quitMarker = profile + "/" + "quit-by-user"

@@ -30,7 +30,7 @@ fn fail(s: &str) -> ! {
     exit(1)
 }
 
-/// The profile folder, where Electron puts it (appData + "Bé Mõ"): %APPDATA%\Bé Mõ on Windows,
+/// The profile folder, where Electron puts it (appData + "BeMo"): %APPDATA%\BeMo on Windows,
 /// $XDG_CONFIG_HOME/Bé Mõ or ~/.config/Bé Mõ on Linux. YOGURT_USER_DATA uses a separate one (tests).
 fn profile(windows: bool, var: impl Fn(&str) -> Option<OsString>) -> Option<PathBuf> {
     let set = |k: &str| var(k).filter(|v| !v.is_empty());
@@ -38,12 +38,12 @@ fn profile(windows: bool, var: impl Fn(&str) -> Option<OsString>) -> Option<Path
         return Some(p.into());
     }
     if windows {
-        return set("APPDATA").map(|a| PathBuf::from(a).join("Bé Mõ"));
+        return set("APPDATA").map(|a| PathBuf::from(a).join("BeMo"));
     }
     set("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .or_else(|| set("HOME").map(|h| PathBuf::from(h).join(".config")))
-        .map(|c| c.join("Bé Mõ"))
+        .map(|c| c.join("BeMo"))
 }
 
 #[cfg_attr(unix, allow(dead_code))]
@@ -345,11 +345,11 @@ mod tests {
     #[test]
     fn profile_is_where_electron_puts_it() {
         let win = env_of(&[("APPDATA", r"C:\Users\sam\AppData\Roaming"), ("HOME", "/h")]);
-        assert_eq!(profile(true, &win), Some(PathBuf::from(r"C:\Users\sam\AppData\Roaming").join("Bé Mõ")));
-        assert_eq!(profile(false, env_of(&[("HOME", "/home/sam")])), Some(PathBuf::from("/home/sam/.config/Bé Mõ")));
-        assert_eq!(profile(false, env_of(&[("HOME", "/home/sam"), ("XDG_CONFIG_HOME", "/cfg")])), Some(PathBuf::from("/cfg/Bé Mõ")));
+        assert_eq!(profile(true, &win), Some(PathBuf::from(r"C:\Users\sam\AppData\Roaming").join("BeMo")));
+        assert_eq!(profile(false, env_of(&[("HOME", "/home/sam")])), Some(PathBuf::from("/home/sam/.config/BeMo")));
+        assert_eq!(profile(false, env_of(&[("HOME", "/home/sam"), ("XDG_CONFIG_HOME", "/cfg")])), Some(PathBuf::from("/cfg/BeMo")));
         // empty means not set, as for Electron
-        assert_eq!(profile(false, env_of(&[("HOME", "/home/sam"), ("XDG_CONFIG_HOME", "")])), Some(PathBuf::from("/home/sam/.config/Bé Mõ")));
+        assert_eq!(profile(false, env_of(&[("HOME", "/home/sam"), ("XDG_CONFIG_HOME", "")])), Some(PathBuf::from("/home/sam/.config/BeMo")));
         assert_eq!(profile(true, env_of(&[])), None);
     }
 
