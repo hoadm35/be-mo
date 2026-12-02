@@ -42,7 +42,7 @@ func writeAll(_ fd: Int32, _ bytes: ArraySlice<UInt8>) -> Bool {
 }
 
 /// Bé Mõ's socket within tries half-seconds, unless the person quit it.
-func waitForBé Mõ(tries: Int) -> Int32? {
+func waitForBeMo(tries: Int) -> Int32? {
   for _ in 0..<tries {
     if quitByPerson() { return nil }
     if let f = connectOnce() { return f }
@@ -61,7 +61,7 @@ if fd == nil && env["YOGURT_MCP_NO_LAUNCH"] == nil {
   open.executableURL = URL(fileURLWithPath: "/usr/bin/open")
   open.arguments = ["-g", "-b", "so.yogurt.app", "--args", "--hidden", "--started-by=ai-app"]
   try? open.run(); open.waitUntilExit()
-  fd = waitForBé Mõ(tries: 60)
+  fd = waitForBeMo(tries: 60)
 }
 guard let first = fd else { fail("Bé Mõ isn't running, and it couldn't be opened. Open Bé Mõ, then try again.") }
 
@@ -78,7 +78,7 @@ Thread.detachNewThread {
   while true {
     let n = read(current, &buf, buf.count)
     if n <= 0 {
-      guard let next = waitForBé Mõ(tries: 120) else { exit(0) }
+      guard let next = waitForBeMo(tries: 120) else { exit(0) }
       state.lock()
       close(current)
       current = next
