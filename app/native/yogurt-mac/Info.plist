@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleIdentifier</key><string>so.yogurt.mac-helper</string>
+  <key>CFBundleIdentifier</key><string>vn.hoadm.bemo.mac-helper</string>
   <key>CFBundleName</key><string>Bé Mõ</string>
   <key>NSCalendarsFullAccessUsageDescription</key><string>Bé Mõ reads your calendar to name your notes after the meeting and to know who is in it. Nothing leaves your Mac.</string>
   <key>NSCalendarsUsageDescription</key><string>Bé Mõ reads your calendar to name your notes after the meeting and to know who is in it. Nothing leaves your Mac.</string>
