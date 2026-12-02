@@ -26,6 +26,17 @@ export function brandElectronPlist(electronDir, name, icon) {
   return changed
 }
 
+/**
+ * The Dock and Cmd-Tab read a name from LaunchServices' own cache, which keeps "Electron" after the plist is edited
+ * until the app is registered again. Runs lsregister on the dev Electron; true when it ran.
+ */
+export function registerElectron(electronDir, run = spawnSync) {
+  const app = join(electronDir, 'dist', 'Electron.app')
+  if (!existsSync(app)) return false
+  const tool = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
+  return (run(tool, ['-f', app], { stdio: 'ignore' }).status ?? 1) === 0
+}
+
 /** the switches Electron starts with: X11 through XWayland on a Wayland desktop, unless a switch was given by hand */
 export function electronArgs(platform, env, args) {
   if (platform !== 'linux' || env.YOGURT_FAKE === '1') return args
@@ -66,7 +77,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(1)
   }
 
-  if (process.platform === 'darwin') { try { brandElectronPlist(electronDir, 'Bé Mõ', join(app, 'build', 'icon.icns')) } catch { /* only the name in the menu bar */ } }
+  if (process.platform === 'darwin') { try { brandElectronPlist(electronDir, 'Bé Mõ', join(app, 'build', 'icon.icns')); registerElectron(electronDir) } catch { /* only the name in the menu bar */ } }
   const args = electronArgs(process.platform, process.env, process.argv.slice(2))
   const electronVite = join(dirname(resolve('electron-vite/package.json')), 'bin', 'electron-vite.js')
   process.exit(run(process.execPath, [electronVite, 'dev', ...(args.length ? ['--', ...args] : [])]))

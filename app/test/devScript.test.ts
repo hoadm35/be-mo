@@ -52,3 +52,16 @@ it('on a Mac the development Electron is named Bé Mõ, in the menu bar, About a
   expect(brandElectronPlist(dir, 'Bé Mõ')).toBe(false)
   expect(brandElectronPlist(jn(dir, 'nope'), 'Bé Mõ')).toBe(false)
 })
+
+// @ts-expect-error plain script, no types
+import { registerElectron } from '../scripts/dev.mjs'
+it('registers the dev Electron with LaunchServices so the Dock stops saying Electron', () => {
+  const dir = mkdtempSync(jn(td(), 'dev-electron-'))
+  const calls: unknown[][] = []
+  const run = (...a: unknown[]) => { calls.push(a); return { status: 0 } }
+  expect(registerElectron(dir, run as never)).toBe(false)
+  mkdirSync(jn(dir, 'dist', 'Electron.app'), { recursive: true })
+  expect(registerElectron(dir, run as never)).toBe(true)
+  expect(calls[0][0]).toMatch(/lsregister$/)
+  expect(calls[0][1]).toEqual(['-f', jn(dir, 'dist', 'Electron.app')])
+})

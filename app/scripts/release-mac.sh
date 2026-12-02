@@ -1,5 +1,5 @@
 #!/bin/sh
-# Signed (+ notarized) Mac installer to share: app/dist/Yogurt-mac-arm64.dmg
+# Signed (+ notarized) Mac installer to share: app/dist/BeMo-mac-arm64.dmg
 # Needs the Developer ID certificate in the keychain and, to notarize, a notarytool profile:
 #   xcrun notarytool store-credentials yogurt-notary --apple-id <Apple ID> --team-id 2JNSQVN3N8
 # YOGURT_NOTARIZE=0 signs and checks without sending anything to Apple (a build to try on this Mac).
@@ -7,20 +7,21 @@
 # Builds into dist/ only: with another output folder electron-builder packs the whole project.
 # To build while a copy from dist/ is running, run this in a separate checkout (git worktree).
 set -e
-ID="${YOGURT_SIGN_ID:-Christian Mathiesen (2JNSQVN3N8)}"
+ID="${YOGURT_SIGN_ID:-BeMo Local}"
 LOCAL=0
-if [ "$ID" = 'Yogurt Local' ]; then
-  [ "${YOGURT_NOTARIZE:-1}" = 0 ] || { echo 'Yogurt Local requires YOGURT_NOTARIZE=0' >&2; exit 1; }
+if [ "$ID" = 'BeMo Local' ]; then
+  [ "${YOGURT_NOTARIZE:-0}" = 0 ] || { echo 'BeMo Local requires YOGURT_NOTARIZE=0' >&2; exit 1; }
+  export YOGURT_NOTARIZE=0
   LOCAL=1
 fi
 cd "$(dirname "$0")/.."
 PROFILE="${YOGURT_NOTARY_PROFILE:-yogurt-notary}"
-APP=dist/mac-arm64/Yogurt.app
+APP=dist/mac-arm64/Bé Mõ.app
 set --
 if [ "$LOCAL" = 1 ]; then
   # Pin the exact certificate; never silently fall back to ad-hoc or a different signer.
-  CERT=$(security find-identity -v -p codesigning | awk '/"Yogurt Local"$/ { print $2 }')
-  [ "${#CERT}" = 40 ] || { echo 'Create exactly one valid Yogurt Local code-signing identity.' >&2; exit 1; }
+  CERT=$(security find-identity -v -p codesigning | awk '/"BeMo Local"$/ { print $2 }')
+  [ "${#CERT}" = 40 ] || { echo 'Create exactly one valid BeMo Local code-signing identity.' >&2; exit 1; }
   LOCAL_DIR=$(mktemp -d "${TMPDIR:-/tmp}/yogurt-local-sign.XXXXXX")
   trap 'rm -rf "$LOCAL_DIR"' EXIT
   for ent in mac mac.inherit; do
@@ -32,7 +33,7 @@ if [ "$LOCAL" = 1 ]; then
 const path = require('node:path')
 const dir = process.argv[2]
 console.log(JSON.stringify({ extends: path.resolve('electron-builder.yml'), publish: null, forceCodeSigning: true,
-  mac: { identity: 'Yogurt Local', notarize: false, entitlements: path.join(dir, 'mac.plist'),
+  mac: { identity: 'BeMo Local', notarize: false, entitlements: path.join(dir, 'mac.plist'),
     entitlementsInherit: path.join(dir, 'mac.inherit.plist') } }))
 JS
   set -- --config "$LOCAL_DIR/config.json"
@@ -72,7 +73,7 @@ for h in whisper-server parakeet-server; do [ -x "$APP/Contents/Resources/bin/$h
 "$APP/Contents/Resources/bin/parakeet-server" --help >/dev/null 2>&1 || { echo "the packaged parakeet-server doesn't start" >&2; exit 1; }
 # and it reads a clip on this Mac's graphics (Metal), as it will in meetings, when its model is here: the one this Mac's
 # own Yogurt downloaded (only read), or YOGURT_PARAKEET_MODEL
-PK_MODEL="${YOGURT_PARAKEET_MODEL:-$HOME/Library/Application Support/Yogurt/models/asr/ggml-parakeet-tdt-0.6b-v3-q8_0.bin}"
+PK_MODEL="${YOGURT_PARAKEET_MODEL:-$HOME/Library/Application Support/BeMo/models/asr/ggml-parakeet-tdt-0.6b-v3-q8_0.bin}"
 if [ -f "$PK_MODEL" ]; then
   node scripts/whisper-smoke.mjs --engine parakeet --bin "$APP/Contents/Resources/bin/parakeet-server" --model "$PK_MODEL" \
     --wav native/.whisper-build/samples/jfk.wav --expect country,ask --silence --runs 1 --label packaged-parakeet-metal \
@@ -84,7 +85,7 @@ codesign -d --entitlements - "$APP/Contents/Resources/bin/yogurt-audio" 2>/dev/n
 if [ "${YOGURT_FUSES:-1}" != 0 ]; then
   pnpm exec electron-fuses read --app "$APP" | grep -q "RunAsNode is Disabled" || { echo "Electron's fuses aren't set" >&2; exit 1; }
 fi
-DMG=dist/Yogurt-mac-arm64.dmg
+DMG=dist/BeMo-mac-arm64.dmg
 # electron-builder signed the disk image too (dmg.sign); signing it again here would change it after latest-mac.yml
 verify_identity "$DMG"
 if [ "$LOCAL" = 1 ]; then

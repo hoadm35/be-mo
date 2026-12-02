@@ -54,7 +54,7 @@ it('local signing disables timestamps for every file; release signing keeps its 
   const signed = vi.spyOn(osx, 'signAsync').mockResolvedValue(undefined)
   try {
     const options = { identity: 'certificate', optionsForFile: (_file: string) => ({ timestamp: 'release-server', hardenedRuntime: true }) }
-    vi.stubEnv('YOGURT_SIGN_ID', 'Yogurt Local'); vi.stubEnv('YOGURT_NOTARIZE', '0')
+    vi.stubEnv('YOGURT_SIGN_ID', 'BeMo Local'); vi.stubEnv('YOGURT_NOTARIZE', '0')
     await sign(options)
     const local = signed.mock.calls[0][0] as typeof options
     for (const file of [`${bin}/yogurt-audio`, '/x/Yogurt.app/Contents/Frameworks/file']) {
