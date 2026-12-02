@@ -26,6 +26,7 @@ const api: YogurtApi = {
       return () => { ipcRenderer.removeListener('setup:state', on) }
     },
     retry: () => ipcRenderer.invoke('setup:retry'),
+    fetchNotes: () => ipcRenderer.invoke('setup:fetch-notes'),
     skipUpgrade: () => ipcRenderer.invoke('setup:skip-upgrade'),
     downloadUpgrade: () => ipcRenderer.invoke('setup:download-upgrade'),
     removeUpgrade: () => ipcRenderer.invoke('setup:remove-upgrade'),

@@ -249,6 +249,7 @@ function createSetup(): SetupController {
   return new SetupController({
     // only when the check really ran: one that crashed or timed out says nothing about the card
     requireGpu: () => gpuKnown,
+    notesOnDemand: () => loadSettings(join(userDataDir(), 'settings.json')).notesOnDemand !== false,
     modelsDir,
     upgradePreference: {
       load: () => loadSettings(join(userDataDir(), 'settings.json')).notesUpgradeSkipped === true,
@@ -715,6 +716,7 @@ app.whenReady().then(() => {
   setup.onState((st) => win?.webContents.send('setup:state', st))
   ipcMain.handle('setup:state', () => setup.state)
   ipcMain.handle('setup:retry', () => setup.retry())
+  ipcMain.handle('setup:fetch-notes', () => setup.fetchNotesModel())
   ipcMain.handle('setup:skip-upgrade', () => setup.skipUpgrade())
   ipcMain.handle('setup:download-upgrade', () => setup.downloadUpgrade())
   const store = openStore(join(userDataDir(), 'yogurt.db'))

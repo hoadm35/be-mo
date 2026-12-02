@@ -68,6 +68,8 @@ export type Settings = { theme?: 'light' | 'dark'; language?: string; /** what t
   /** keep audio after its transcript and summary are saved; on unless turned off */
   keepRecordings?: boolean
   /** Bé Mõ: write the notes with a cloud model instead of the local one (apiEngine.ts). Both a provider and a key are needed; left out = local */
+  /** Bé Mõ light mode: false = download the notes model at first run like Yogurt; left out = only when asked */
+  notesOnDemand?: boolean
   apiProvider?: 'claude' | 'openai' | 'gemini'
   apiKey?: string
   /** the provider's model name; the default of apiEngine.ts when left out */

@@ -7,7 +7,7 @@ import { notesPercent } from '../notesSetup'
  * Waiting notes and answers share the first model's failure and its existing setup retry. downloading: what to show
  * instead while the first notes model is still downloading (every system reports how far it is, as percent).
  */
-export function NotesModelWait({ children, downloading }: { children: ReactNode; downloading?: (percent: string) => ReactNode }) {
+export function NotesModelWait({ children, downloading, onDemand }: { children: ReactNode; downloading?: (percent: string) => ReactNode; /** light mode: what to show instead while the notes model has not been downloaded */ onDemand?: (bytes?: number) => ReactNode }) {
   const [setup, setSetup] = useState<SetupState>()
   const [retrying, setRetrying] = useState(false)
   const [retryFailed, setRetryFailed] = useState(false)
@@ -21,6 +21,7 @@ export function NotesModelWait({ children, downloading }: { children: ReactNode;
     try { await window.yogurt.setup.retry() } catch { setRetryFailed(true) }
     finally { setRetrying(false) }
   }
+  if (onDemand && setup?.notesOnDemand) return onDemand(setup.notesTotalBytes)
   if (!setup?.notesError) {
     if (downloading && setup && (setup.notesFraction !== undefined || setup.notesDownloading)) return downloading(notesPercent(setup.notesFraction ?? 0))
     return children

@@ -28,6 +28,8 @@ export type SetupDeps = {
   getHardware(): Promise<Hardware>
   /** Bé Mõ: stop on Windows and Linux with no usable graphics instead of falling to whisper small (localCheck.needsGpu) */
   requireGpu?: boolean | (() => boolean)
+  /** Bé Mõ light mode: only speech is downloaded at first; the notes model waits for fetchNotesModel() */
+  notesOnDemand?: () => boolean
   /** the catalog in this build; never waits on the network */
   getCatalog(): Promise<Catalog>
   /** speech and notes models live in folders inside this one */
@@ -125,6 +127,8 @@ export class SetupController {
   private whisperLater: (() => Promise<void>) | undefined
   private whisperAsked = false
   private whisperListeners = new Set<() => void>()
+  /** light mode: the notes model is fetched when the person asks, by this */
+  private onDemand: (() => void) | undefined
 
   constructor(private deps: SetupDeps) {}
 
@@ -228,6 +232,15 @@ export class SetupController {
   }
 
   /** called once the first notes model is on the Mac (at ready when it already was) */
+  /** Light mode: fetch the notes model now, because the person asked for it (the summary tab's button). */
+  async fetchNotesModel() {
+    const go = this.onDemand
+    if (!go) return
+    this.onDemand = undefined
+    this.set({ ...this._state, notesOnDemand: undefined, notesDownloading: true, notesFraction: 0 })
+    go()
+    await this.background
+  }
   onNotesModel(cb: () => void) { this.notesListeners.add(cb); return () => this.notesListeners.delete(cb) }
 
   /** called once the embedding model is on the Mac (at ready when it already was) */
@@ -366,7 +379,10 @@ export class SetupController {
       const waitFor: Item[] = pkFirst ? [pk.item, pk.lid] : [macHas ?? asrItem(speed ? keep ?? candidates[0] : asr.model), ...(keepMulti ? [asrItem(keepMulti)] : [])]
       const total = waitFor.reduce((n, i) => n + i.bytes, 0)
       // room for the first notes model too, so it never runs out of disk after ready
-      await this.checkDisk([...waitFor, ...(hasUpgrade ? [] : [starterItem]), embedItem])
+      // light mode: the notes model (and the meaning-search model) are not downloaded until the person asks
+      const lazy = !!this.deps.notesOnDemand?.() && !hasUpgrade && !isVerified(starterItem.dir, starterItem.fileName, this.sha(starterItem))
+      this.onDemand = undefined
+      await this.checkDisk(lazy ? waitFor : [...waitFor, ...(hasUpgrade ? [] : [starterItem]), embedItem])
 
       let done = 0
       const report = (item: Item, fraction: number) => this.set({ phase: 'downloading', fraction: Math.min(1, (done + item.bytes * fraction) / total) })
@@ -460,8 +476,9 @@ export class SetupController {
         this.paths.recommendedLlm = join(bigger!.dir, bigger!.fileName)
         if (isVerified(starterItem.dir, starterItem.fileName, this.sha(starterItem))) this.paths.llm = join(starterItem.dir, starterItem.fileName)
       }
-      this.set({ phase: 'ready', fraction: 1, notesUpgradeBytes: bigger?.bytes, notesUpgradeSkipped: skipped, notesUpgradeInstalled: hasUpgrade })
-      this.startNotes(starterItem, embedItem)
+      this.set({ phase: 'ready', fraction: 1, notesUpgradeBytes: bigger?.bytes, notesUpgradeSkipped: skipped, notesUpgradeInstalled: hasUpgrade, ...(lazy ? { notesOnDemand: true, notesTotalBytes: starterItem.bytes } : {}) })
+      if (lazy) this.onDemand = () => this.startNotes(starterItem, embedItem)
+      else this.startNotes(starterItem, embedItem)
       if (pk) this.startSpeech({ pk, existing, speed, key, pkRtf, whisperTimed, candidates, asrItem, hw, big: asrItem(asr.model) })
     } catch (err) {
       console.error('setup failed', err)

@@ -52,6 +52,8 @@ export type YogurtApi = {
     /** called with each change; returns the way to stop listening */
     onState(cb: (s: SetupState) => void): () => void
     retry(): Promise<void>
+    /** light mode: download the notes model now (the Summary tab's button) */
+    fetchNotes(): Promise<void>
     skipUpgrade(): Promise<void>
     downloadUpgrade(): Promise<void>
     removeUpgrade(): Promise<void>
@@ -417,6 +419,8 @@ export type SetupState = {
   message?: string
   /** Speech is ready, but the first notes-model download failed. Recording and transcription still work. */
   notesError?: string
+  /** Light mode: speech is ready and the notes model has not been downloaded; the person can ask for it (or use an AI app over MCP). */
+  notesOnDemand?: boolean
   /** First notes-model progress (0 to 1), retained on failure until retry or completion. */
   notesFraction?: number
   /** Size of the first notes model; ETA is absent until the downloader has an estimate. */
