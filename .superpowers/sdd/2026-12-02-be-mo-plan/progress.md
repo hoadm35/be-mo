@@ -12,3 +12,7 @@ Pre-flight (quét Interfaces giữa các task):
 - Task 2 (respell) × Task 3 (activeTerms): không xung đột, là phụ thuộc. Task 3 đổi *nguồn* của `w.jargon`, Task 2 đổi *cách dùng*. Kế hoạch xếp Task 2 trước Task 3 — đúng.
 - Task 3 × Task 4: `spellingLine` cũng đọc `w.jargon`; test Task 4 không được giả định jargon là danh sách phẳng.
 - Task 5/6/8: chỉ dùng API sẵn có (`modelsInUse`, `tooSlow`, `ChatRequest`), không chạm output task khác.
+
+Task 1: Ruling: kế hoạch viết test theo API không tồn tại — `settings.ts` không có hàm `defaults()`; ngôn ngữ giao diện do `localeOf(s, system)` quyết, mặc định trả về locale của máy. Viết lại test theo API thật. — Cost nếu sai: không, chỉ là test sai tên hàm.
+Task 1: Ruling: đặt mặc định tiếng Việt bằng cách đổi fallback của `localeOf` từ locale của máy sang hằng `DEFAULT_LOCALE = 'vi'`, tham số `system` thành không dùng (đổi tên `_system`). Spec mục 7.5 nói thẳng "chỉ cần đặt làm mặc định". — Cost nếu sai: người dùng máy đặt ngôn ngữ khác sẽ thấy tiếng Việt cho tới khi tự chọn lại trong Settings, một lần.
+Task 1: complete (commits 933b9a1..76ac851, tests: npx vitest run → 318 file đạt / 3916 test đạt, 1 hỏng = test/systemCerts.test.ts đúng bằng mốc nền, lỗi môi trường container)

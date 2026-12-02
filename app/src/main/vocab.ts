@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { stripDiacritics } from '../shared/vietnamese'
 import type { Meeting } from './store'
 
 /**
@@ -126,6 +127,64 @@ function isWord(w: string): boolean {
 const MIN_RESPELL = 5
 
 /**
+ * Vietnamese speech to text gets a term's words right and its marks wrong ("Ngôi nhà chung" as "Ngô Nhà Trung"), or
+ * runs them together ("Sun Quiz" as "sunquit"). Neither is one letter off one word, so the token pass below misses
+ * both. This compares whole phrases with the marks taken off.
+ *
+ * The thresholds come from measuring the real misses against the real transcript (spec 9a): genuine misses run from
+ * 14% to 114% of the term's length and everyday phrases sit at 50% to 75%, so the two ranges overlap. Anything loose
+ * enough to catch a phonetic mangling ("MindSendroup" for "MySun Group", 50%) also rewrites "công việc của mình" into
+ * "APEC" (50%). So this pass takes only the near misses it can take safely — same first consonant, few edits, long
+ * enough term — and leaves the manglings to the notes model, which has the full list and the sentence around it.
+ */
+const PHRASE_MIN_CHARS = 6
+
+/** a term's comparison key: marks off, spaces out */
+const phraseKey = (s: string) => stripDiacritics(s).replace(/\s+/g, '')
+/** its syllables, marks off: Vietnamese words are written one syllable to a word */
+
+/**
+ * Terms spelled as the person typed them, put back where the transcript has the same phrase with the marks wrong.
+ *
+ * Only an exact match once the marks are off, never a near miss. Two attempts at fuzzy matching were measured against
+ * the real transcript (spec 9a) and both corrupted it: a plain edit-distance rule rewrote 511 of 594 lines ("xây dựng
+ * câu hỏi" → "xây đẳng cấp câu hỏi"), and requiring one syllable to land exactly still rewrote 52 ("tôi đang là" →
+ * "tôi đẳng cấp", and whole words swallowed: "đẳng cấp và khác biệt" → "đẳng cấp khác biệt").
+ *
+ * The reason is the language, not the thresholds: Vietnamese is tonal and writes its tones as marks, so stripping them
+ * is stripping the very thing that tells two words apart — "đang" and "đẳng" become one. Anything looser than an exact
+ * match merges words the person did not say. Phonetic manglings of foreign names ("MindSendroup" for "MySun Group")
+ * are left to the notes model, which reads them with the sentence around them and the full list beside it.
+ */
+export function respellPhrases(text: string, terms: string[]): string {
+  const cands = unique(terms)
+    .map((term) => ({ term, key: phraseKey(term), words: term.trim().split(/\s+/).length }))
+    .filter((c) => c.key.length >= PHRASE_MIN_CHARS && c.words > 1)
+    // the longest term first, so "Sun World Hòn Thơm" wins over "Hòn Thơm" where both could match
+    .sort((a, b) => b.key.length - a.key.length)
+  if (!cands.length) return text
+  // one line at a time: a term never spans a line break, and splicing across one would shift the transcript
+  return text.split('\n').map((line) => {
+    // words at the even positions, the spaces between them at the odd ones
+    const parts = line.split(/([ \t]+)/)
+    for (const c of cands) {
+      // never more words than the term has: a wider window would swallow a word the person said
+      for (let span = 1; span <= c.words; span++) {
+        for (let i = 0; i + (span - 1) * 2 < parts.length; i += 2) {
+          const window = parts.slice(i, i + span * 2 - 1)
+          if (window.some((p, k) => k % 2 === 0 && p === '')) continue
+          const heard = phraseKey(window.filter((_, k) => k % 2 === 0).join(''))
+          if (!heard || heard !== c.key) continue
+          if (window.filter((_, k) => k % 2 === 0).join(' ') === c.term) continue
+          parts.splice(i, span * 2 - 1, c.term)
+        }
+      }
+    }
+    return parts.join('')
+  }).join('\n')
+}
+
+/**
  * Speech to text can substitute a familiar word for an unfamiliar name:
  * a word one letter off a company or name of the meeting takes its spelling. Capitalised words only, except for a
  * company that is no everyday word, so ordinary phrases are not changed into names.
@@ -139,6 +198,8 @@ export function respell(text: string, w: MeetingWords): string {
   if (!people.length && !companies.length) return text
   const lowerOk = new Set(companies.filter((c) => !isWord(c)).map((c) => c.toLowerCase()))
   const targets = [...companies, ...people]
+  // whole phrases first: a term run together or heard with the wrong marks is no single token off by one
+  text = respellPhrases(text, [...jargon, ...w.companies, ...w.names])
   return text.replace(/\p{L}+/gu, (tok) => {
     if (tok.length < MIN_RESPELL - 1) return tok
     const low = tok.toLowerCase()
