@@ -55,3 +55,9 @@ test('họp dài hơn context vẫn ra đủ bốn mục, kể cả khi tóm t�
   expect(last).not.toContain('- cũ')
   for (const h of FOUR) expect(md).toContain(h)
 })
+
+test('Nội dung chính luôn có một dòng nói cuộc trò chuyện về gì, kể cả khi chỉ là chào hỏi hay thử âm thanh', () => {
+  const p = minutesPrompt('vi', '')
+  expect(p).toMatch(/Nội dung chính[^\n]*không bao giờ ghi "Không có"/)
+  expect(p).toContain('thử âm thanh')
+})
