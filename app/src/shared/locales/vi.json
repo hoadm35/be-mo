@@ -875,14 +875,5 @@
   "Tells speakers apart after a meeting.": "Phân biệt người nói sau cuộc họp.",
   "Pick the language of your meetings for the most accurate transcript. Auto is for meetings that mix languages.": "Chọn ngôn ngữ cuộc họp để có bản ghi chính xác nhất. Tự động dành cho các cuộc họp dùng lẫn nhiều ngôn ngữ.",
   "Other language": "Ngôn ngữ khác",
-  "Detects the language as it changes": "Nhận biết ngôn ngữ kể cả khi thay đổi",
-  "Tick the ones to delete. Nothing is ever deleted on its own.": "Tích chọn những bản muốn xoá. Không có gì tự động bị xoá.",
-  "No saved meetings yet.": "Chưa có cuộc họp nào được lưu.",
-  "Length": "Độ dài",
-  "Text": "Văn bản",
-  "min": "phút",
-  "{count} left alone: still recording or being worked on.": "{count} bản được giữ lại: đang ghi âm hoặc đang xử lý.",
-  "Delete {count} selected": "Xoá {count} bản đã chọn",
-  "Delete {count} meetings?": "Xoá {count} cuộc họp?",
-  "Their audio, transcript and notes are removed from this computer for good.": "Âm thanh, transcript và biên bản của chúng sẽ bị xoá vĩnh viễn khỏi máy này."
+  "Detects the language as it changes": "Nhận biết ngôn ngữ kể cả khi thay đổi"
 }
