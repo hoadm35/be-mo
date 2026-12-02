@@ -86,6 +86,8 @@ const CREDITS = [
   // Vietnamese: the channel pitch at the end of a video ("Hãy subscribe cho kênh … để không bỏ lỡ những video hấp dẫn")
   /^(?:hãy\s+)?(?:subscribe|đăng ký|đăng kí)\s+(?:cho\s+)?kênh(?!\p{L})/iu,
   /^đăng ký kênh để/iu,
+  // the tail of that pitch when whisper splits it: alone on a line it is never said in a meeting
+  /^(?:(?:để\s+)?không bỏ lỡ những\s+)?video hấp dẫn[.!]?$/iu,
 ]
 /** short: a credit is a name or two after its words (in characters, since Chinese has no spaces) */
 const CREDIT_MAX_CHARS = 80

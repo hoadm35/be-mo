@@ -13,3 +13,9 @@ test('câu nói thật trong cuộc họp không bị bỏ', () => {
   for (const l of ['Đăng ký quyền SAP cho anh Hưng', 'Cảm ơn anh đã hỗ trợ', 'Mình đăng ký lịch họp nhé'])
     expect(isSubtitleCredit(l) || isSilenceGuess(l), l).toBe(false)
 })
+
+test('mảnh cuối của câu quảng cáo kênh đứng một mình cũng bị bỏ, âm lượng thế nào cũng vậy', () => {
+  for (const l of ['video hấp dẫn', 'Video hấp dẫn.', 'để không bỏ lỡ những video hấp dẫn', 'Để không bỏ lỡ những video hấp dẫn.'])
+    expect(isSubtitleCredit(l), l).toBe(true)
+  expect(isSubtitleCredit('Mình làm video hấp dẫn hơn cho khách hàng nhé')).toBe(false)
+})
