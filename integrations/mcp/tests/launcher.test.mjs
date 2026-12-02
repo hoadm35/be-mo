@@ -16,7 +16,7 @@ function launch(env, messages, args = []) {
   return new Promise((resolve, reject) => {
     const child = spawn(
       process.execPath,
-      [here("../bin/be-mo-mcp.mjs"), ...args],
+      [here("../bin/yogurt-mcp.mjs"), ...args],
       { env: { ...process.env, ...env }, stdio: ["pipe", "pipe", "inherit"] },
     );
     let out = "";
@@ -55,7 +55,7 @@ test("Windows: where Bé Mõ last said it is installed, then the usual folder", 
     LOCALAPPDATA: "C:\\Users\\sam\\AppData\\Local",
   };
   const read = (file) =>
-    file === "C:\\Users\\sam\\AppData\\Roaming\\Bé Mõ\\mcp-launch"
+    file === "C:\\Users\\sam\\AppData\\Roaming\\BeMo\\mcp-launch"
       ? "D:\\Apps\\Bé Mõ\\Bé Mõ.exe\n"
       : undefined;
   assert.deepEqual(helperPlaces("win32", env, "C:\\Users\\sam", read), [
@@ -69,11 +69,11 @@ test("Windows: where Bé Mõ last said it is installed, then the usual folder", 
 
 test("Linux: the copy the AppImage leaves in the profile folder", () => {
   assert.deepEqual(helperPlaces("linux", {}, "/home/sam"), [
-    "/home/sam/.config/Bé Mõ/bin/be-mo-mcp",
+    "/home/sam/.config/BeMo/bin/be-mo-mcp",
   ]);
   assert.deepEqual(
     helperPlaces("linux", { XDG_CONFIG_HOME: "/data/config" }, "/home/sam"),
-    ["/data/config/Bé Mõ/bin/be-mo-mcp"],
+    ["/data/config/BeMo/bin/be-mo-mcp"],
   );
 });
 

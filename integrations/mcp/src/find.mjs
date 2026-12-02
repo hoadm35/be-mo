@@ -6,10 +6,10 @@ export function profileFolder(platform, env, home) {
   const path = platform === "win32" ? nodePath.win32 : nodePath.posix;
   if (env.YOGURT_USER_DATA) return env.YOGURT_USER_DATA;
   if (platform === "darwin")
-    return path.join(home, "Library", "Application Support", "Bé Mõ");
+    return path.join(home, "Library", "Application Support", "BeMo");
   if (platform === "win32")
-    return env.APPDATA ? path.join(env.APPDATA, "Bé Mõ") : undefined;
-  return path.join(env.XDG_CONFIG_HOME || path.join(home, ".config"), "Bé Mõ");
+    return env.APPDATA ? path.join(env.APPDATA, "BeMo") : undefined;
+  return path.join(env.XDG_CONFIG_HOME || path.join(home, ".config"), "BeMo");
 }
 
 // Every place the installed helper can be, most likely first.
