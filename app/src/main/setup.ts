@@ -136,6 +136,9 @@ export class SetupController {
   get state() { return this._state }
   onState(cb: (s: SetupState) => void) { this.listeners.add(cb); return () => this.listeners.delete(cb) }
   private set(s: SetupState) {
+    // the notes model's own name, shown where the person picks the AI (the one on disk, else the one that would be fetched)
+    const file = this.notesPath() ?? (this.firstItem ? join(this.firstItem.dir, this.firstItem.fileName) : undefined)
+    if (file) s = { ...s, notesModelName: basename(file) }
     // the bar only moves forward, and only speaks up when a whole percent changes
     const prev = this._state
     if (s.phase === prev.phase && s.phase === 'downloading') {
