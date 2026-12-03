@@ -196,10 +196,15 @@ jobs:
       - name: Install it
         run: |
           if [ "$RUNNER_OS" = Windows ]; then
-            # one-click, per user: %LOCALAPPDATA%\Programs\Yogurt, as on a person's PC
+            # per user: %LOCALAPPDATA%\Programs\<the app's name, with its accents>. A wildcard finds it: the bash on the runner
+            # cannot match a name with accents typed here (it printed B\303\251 M\303\265 and found nothing)
             ./app/dist/BeMo-windows-x64.exe //S
-            dir="$LOCALAPPDATA/Programs/Bé Mõ/resources"
-            for i in $(seq 1 60); do [ -f "$dir/bin/yogurt-audio.exe" ] && break; sleep 2; done
+            for i in $(seq 1 60); do
+              found=$(ls "$LOCALAPPDATA"/Programs/*/resources/bin/yogurt-audio.exe 2>/dev/null | head -1)
+              [ -n "$found" ] && break; sleep 2
+            done
+            if [ -z "$found" ]; then echo "::error::the installer put nothing under Programs:"; ls -la "$LOCALAPPDATA/Programs"; exit 1; fi
+            dir="${found%/bin/yogurt-audio.exe}"
           else
             mkdir -p "$RUNNER_TEMP/appimage" && cd "$RUNNER_TEMP/appimage"
             "$GITHUB_WORKSPACE"/app/dist/BeMo-linux-x86_64.AppImage --appimage-extract >/dev/null
