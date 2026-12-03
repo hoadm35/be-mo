@@ -1,6 +1,6 @@
 import { InlineError, ReadError } from '../components/InlineError'
 import { TranscriptionControl, transcriptionNotice } from '../components/Transcription'
-import { VoicesProgressLine } from '../components/VoicesProgressLine'
+import { PipelineTimeline } from '../components/PipelineTimeline'
 import { useVoicesProgress } from '../voicesProgress'
 import { transcriptionBusy } from '../../../shared/transcription'
 import { citationTargetIndex } from '../../../shared/citations'
@@ -459,6 +459,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
               </div>
             )}
 
+          {voicesNow && finished && <div className="px-4 pt-2"><PipelineTimeline id={id} voices={voicesNow} transcribing={transcribing} summary={notes?.status === 'waiting' || notes?.status === 'writing' ? notes.status : 'idle'} voicesOn /></div>}
           <div ref={primaryTabs} className="note-primary-tabs" data-summary-arriving={finishRequested && hasEnhanced && !reducedMotion}>
             <div role="tablist" aria-label={t('Meeting view')} className="contents">
             <button ref={transcriptButton} id="note-transcript-tab" data-testid="note-transcript-toggle" role="tab" aria-selected={primary === 'transcript'} aria-controls="note-transcript-panel"
@@ -493,7 +494,6 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
                 /> : manualSummary && notes.status === 'idle' ? <ManualSummary meetingId={id} disabled={!generation || !!generation.reason} onGenerate={requestRewrite} /> : <Enhanced key={id} meetingId={id} presentation={summaryState} focus={primary === 'notes' && at?.ms === null ? at : undefined} notes={notes} disabled={starting} onChange={(md) => { setEditedHere(true); const next = { ...current.current!, enhanced: md }; current.current = next; setNotes(next); enhancedSave.change(md) }} onBlur={enhancedSave.flush} onRetry={requestRewrite} />}
           </NoteReadingPane>
           {(primary === 'transcript' || transcriptVisited) && <section hidden={primary !== 'transcript'} id="note-transcript-panel" role="tabpanel" aria-labelledby="note-transcript-tab" className="note-content note-transcript-pane">
-            {voicesNow && <div className="px-4 pt-2 text-xs text-muted"><VoicesProgressLine p={voicesNow} /></div>}
             <Transcript notice={recording && waitingForTranscript ? { kind: m.transcriptionState === 'manual' ? 'manual-call' : 'after-call' } :
               hasAudio && (m.transcriptionPending || !hasTranscript) || m.transcriptionState === 'waiting-model' || m.transcriptionState === 'waiting-recording'
                 ? transcriptionNotice(m.transcriptionState, () => void runTranscript(), recording || !!m.stopSavePending)
