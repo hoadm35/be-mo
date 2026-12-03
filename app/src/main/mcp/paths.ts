@@ -14,7 +14,7 @@ export const HIDDEN_ARG = '--hidden'
  * person on the same PC can't find it or take the name before Bé Mõ does.
  */
 export function mcpAddress(platform: string, profile: string, id: string): string {
-  return platform === 'win32' ? `\\\\.\\pipe\\yogurt-mcp-${id}` : posix.join(profile, 'mcp.sock')
+  return platform === 'win32' ? `\\\\.\\pipe\\be-mo-mcp-${id}` : posix.join(profile, 'mcp.sock')
 }
 
 /** small files the helper reads, written whole so it never reads half of one */

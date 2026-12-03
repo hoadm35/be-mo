@@ -28,7 +28,7 @@ const exe = (name) => (win ? `${name}.exe` : name)
 const CRATES = [
   [win ? 'yogurt-audio-win' : 'yogurt-audio-linux', 'yogurt-audio'],
   ['yogurt-system', 'yogurt-system'],
-  ['yogurt-mcp-relay', 'be-mo-mcp'],
+  ['be-mo-mcp-relay', 'be-mo-mcp'],
 ]
 
 /** newest change to anything a crate builds from */

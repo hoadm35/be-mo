@@ -1,4 +1,4 @@
-// yogurt-mcp: what an AI app on this Mac (Claude, Cursor, …) starts to read Bé Mõ's meetings over MCP.
+// be-mo-mcp: what an AI app on this Mac (Claude, Cursor, …) starts to read Bé Mõ's meetings over MCP.
 // It only passes messages: the AI app's stdin to Bé Mõ's socket in the profile folder, and Bé Mõ's answers to stdout.
 // The MCP server itself is in the app (src/main/mcp). Bé Mõ not open: it is opened in the background first, unless
 // the person quit it themselves (#147).

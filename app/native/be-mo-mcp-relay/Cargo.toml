@@ -1,7 +1,7 @@
-# yogurt-mcp for Windows and Linux: the same message relay as native/yogurt-mcp (Swift, Mac).
+# be-mo-mcp for Windows and Linux: the same message relay as native/be-mo-mcp (Swift, Mac).
 # Only the standard library (Windows calls declared by hand), so there are no crates to pin.
 [package]
-name = "yogurt-mcp"
+name = "be-mo-mcp"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.82"

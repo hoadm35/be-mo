@@ -5,12 +5,12 @@ import type { StartReason } from './startReason'
 
 /**
  * #147: the person quitting Bé Mõ (the menu bar's Quit, the app menu, Cmd+Q, Ctrl+Q) leaves this file in the profile,
- * and yogurt-mcp doesn't start Bé Mõ for an AI app while it's there. Any other quit (an update, logout, a crash, a
+ * and be-mo-mcp doesn't start Bé Mõ for an AI app while it's there. Any other quit (an update, logout, a crash, a
  * quiet Bé Mõ quitting by itself) leaves none, so an AI app can still start it then. The person opening Bé Mõ again
  * (or a login or update start) removes it.
  */
 export const QUIT_MARKER = 'quit-by-user'
-/** what yogurt-mcp tells the AI app instead (both helpers have the same words) */
+/** what be-mo-mcp tells the AI app instead (both helpers have the same words) */
 export const CLOSED = 'Bé Mõ is closed. Open Bé Mõ to use your meetings.'
 
 let asked = false
@@ -73,7 +73,7 @@ export function quitting(dir: string) {
 
 /**
  * At start: any start but an AI app's clears the mark. True: an AI app started Bé Mõ after the person quit it
- * (a yogurt-mcp from before the mark), so this Bé Mõ stops at once.
+ * (a be-mo-mcp from before the mark), so this Bé Mõ stops at once.
  */
 export function started(dir: string, reason: StartReason): boolean {
   const file = join(dir, QUIT_MARKER)

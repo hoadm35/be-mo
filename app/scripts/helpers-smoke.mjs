@@ -62,7 +62,7 @@ const apps = run(bin('yogurt-system'), ['mic-apps'])
 check(Array.isArray(json(apps.stdout)) || apps.status !== 0, 'yogurt-system mic-apps answers', apps.stdout.trim() || `exit ${apps.status}`)
 // nothing to talk to: the relay must say so and end, not hang. A copy away from the install folder, so it can't find
 // and start the installed Yogurt (it looks next to itself on Windows)
-const relay = join(mkdtempSync(join(tmpdir(), 'yogurt-mcp-')), win ? 'be-mo-mcp.exe' : 'be-mo-mcp')
+const relay = join(mkdtempSync(join(tmpdir(), 'be-mo-mcp-')), win ? 'be-mo-mcp.exe' : 'be-mo-mcp')
 copyFileSync(bin('be-mo-mcp'), relay)
 const mcp = spawnSync(relay, [], { input: '', encoding: 'utf8', timeout: 90_000, windowsHide: true, env: { ...process.env, YOGURT_USER_DATA: mkdtempSync(join(tmpdir(), 'yogurt-p-')) } })
 check(mcp.status === 1 && mcp.stderr.trim().length > 0, 'be-mo-mcp ends with words when Bé Mõ is not open', mcp.stderr.trim().split('\n')[0])

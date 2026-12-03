@@ -7,7 +7,7 @@ import { helperCopyPath, installHelper, launchCommand, mcpAddress, PIPE_FILE, pu
 
 const dirs: string[] = []
 afterEach(() => { dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })) })
-const tmp = () => { const d = mkdtempSync(join(tmpdir(), 'yogurt-mcp-paths-')); dirs.push(d); return d }
+const tmp = () => { const d = mkdtempSync(join(tmpdir(), 'be-mo-mcp-paths-')); dirs.push(d); return d }
 
 describe('where AI apps reach Bé Mõ', () => {
   it('is the socket in the profile folder on a Mac, as it always was', () => {
@@ -17,7 +17,7 @@ describe('where AI apps reach Bé Mõ', () => {
     expect(mcpAddress('linux', '/home/sam/.config/Yogurt', 'ab12')).toBe('/home/sam/.config/Yogurt/mcp.sock')
   })
   it('is a named pipe on Windows, named afresh each launch so no one else can take the name first', () => {
-    expect(mcpAddress('win32', 'C:\\Users\\sam\\AppData\\Roaming\\Bé Mõ', 'ab12')).toBe('\\\\.\\pipe\\yogurt-mcp-ab12')
+    expect(mcpAddress('win32', 'C:\\Users\\sam\\AppData\\Roaming\\Bé Mõ', 'ab12')).toBe('\\\\.\\pipe\\be-mo-mcp-ab12')
   })
 })
 
@@ -25,14 +25,14 @@ describe('where AI apps reach Bé Mõ', () => {
 describe('the pipe name file (Windows)', () => {
   it('is written by the Bé Mõ that holds the single-instance lock', () => {
     const d = tmp()
-    expect(publishPipe('win32', d, '\\\\.\\pipe\\yogurt-mcp-first', true)).toBe(true)
-    expect(readFileSync(join(d, PIPE_FILE), 'utf8')).toBe('\\\\.\\pipe\\yogurt-mcp-first')
+    expect(publishPipe('win32', d, '\\\\.\\pipe\\be-mo-mcp-first', true)).toBe(true)
+    expect(readFileSync(join(d, PIPE_FILE), 'utf8')).toBe('\\\\.\\pipe\\be-mo-mcp-first')
   })
   it('is never overwritten by a second Bé Mõ that is handing off to the running one', () => {
     const d = tmp()
-    publishPipe('win32', d, '\\\\.\\pipe\\yogurt-mcp-first', true)
-    expect(publishPipe('win32', d, '\\\\.\\pipe\\yogurt-mcp-second', false)).toBe(false)
-    expect(readFileSync(join(d, PIPE_FILE), 'utf8')).toBe('\\\\.\\pipe\\yogurt-mcp-first')
+    publishPipe('win32', d, '\\\\.\\pipe\\be-mo-mcp-first', true)
+    expect(publishPipe('win32', d, '\\\\.\\pipe\\be-mo-mcp-second', false)).toBe(false)
+    expect(readFileSync(join(d, PIPE_FILE), 'utf8')).toBe('\\\\.\\pipe\\be-mo-mcp-first')
   })
   it('is not written on a Mac or Linux (they use the socket)', () => {
     const d = tmp()
@@ -76,7 +76,7 @@ describe('the helper AI apps are told to start', () => {
   })
   it('copies a new helper over the old one, runnable, and leaves an up to date one alone', () => {
     const dir = tmp()
-    const src = join(dir, 'yogurt-mcp'), dest = join(dir, 'profile', 'bin', 'yogurt-mcp')
+    const src = join(dir, 'be-mo-mcp'), dest = join(dir, 'profile', 'bin', 'be-mo-mcp')
     writeFileSync(src, 'v1')
     expect(installHelper(src, dest)).toBe(true)
     expect(readFileSync(dest, 'utf8')).toBe('v1')
@@ -88,6 +88,6 @@ describe('the helper AI apps are told to start', () => {
   })
   it('gives up quietly when there is no helper to copy', () => {
     const dir = tmp()
-    expect(installHelper(join(dir, 'missing'), join(dir, 'bin', 'yogurt-mcp'))).toBe(false)
+    expect(installHelper(join(dir, 'missing'), join(dir, 'bin', 'be-mo-mcp'))).toBe(false)
   })
 })

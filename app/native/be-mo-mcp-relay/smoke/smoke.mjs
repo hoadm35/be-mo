@@ -1,4 +1,4 @@
-// Smoke test for yogurt-mcp on Windows and Linux: node smoke.mjs path/to/yogurt-mcp(.exe)
+// Smoke test for be-mo-mcp on Windows and Linux: node smoke.mjs path/to/be-mo-mcp(.exe)
 // A stand-in Bé Mõ (server.mjs) listens where the app would (the socket in the profile, or the pipe named in
 // mcp.pipe), and the helper has to pass an AI app's MCP messages through both ways, as the Mac helper does.
 import { spawn } from 'node:child_process'
@@ -58,7 +58,7 @@ const exitsWithin = (r, ms) => Promise.race([r.exited, sleep(ms).then(() => 'sti
   await sleep(300)
   r.p.stdin.write('"method":"ping"}\n')
   check(await until(() => r.lines.length === 2), 'initialize and a split ping come back')
-  check(r.lines[0]?.id === 1 && r.lines[0]?.result?.serverInfo?.name === 'yogurt' && r.lines[0]?.result?.protocolVersion === '2025-06-18', 'the initialize answer is passed through as is')
+  check(r.lines[0]?.id === 1 && r.lines[0]?.result?.serverInfo?.name === 'be-mo' && r.lines[0]?.result?.protocolVersion === '2025-06-18', 'the initialize answer is passed through as is')
   check(JSON.stringify(r.lines[1]) === '{"jsonrpc":"2.0","id":2,"result":{}}', 'the ping answer is passed through as is')
   const text = 'é'.repeat(150_000) + '\u{1F600}'
   r.send({ jsonrpc: '2.0', id: 3, method: 'echo', params: { text } })
@@ -108,7 +108,7 @@ if (reconnects) {
   check(r.err === NOT_RUNNING, 'with the same words as on a Mac')
   if (win) {
     // a pipe name left from an earlier launch, and a file that names some other pipe
-    writeFileSync(join(dir, 'mcp.pipe'), '\\\\.\\pipe\\yogurt-mcp-00ff')
+    writeFileSync(join(dir, 'mcp.pipe'), '\\\\.\\pipe\\be-mo-mcp-00ff')
     const stale = run(dir, { YOGURT_MCP_NO_LAUNCH: '1' })
     check(await exitsWithin(stale, 3000) === 1 && stale.err === NOT_RUNNING, 'a pipe name left by a crash: not running')
     writeFileSync(join(dir, 'mcp.pipe'), '\\\\.\\pipe\\something-else')

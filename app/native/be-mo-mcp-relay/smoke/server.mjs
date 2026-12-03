@@ -25,7 +25,7 @@ const server = createServer((sock) => {
       const msg = JSON.parse(buf.slice(0, i))
       buf = buf.slice(i + 1)
       if (msg.method === 'bye') { for (const c of conns) c.destroy(); continue }
-      const result = msg.method === 'initialize' ? { protocolVersion: msg.params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: 'yogurt', version: '0.0.0' } }
+      const result = msg.method === 'initialize' ? { protocolVersion: msg.params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: 'be-mo', version: '0.0.0' } }
         : msg.method === 'echo' ? { echo: msg.params.text } : {}
       sock.write(JSON.stringify({ jsonrpc: '2.0', id: msg.id, result }) + '\n')
     }
@@ -36,7 +36,7 @@ const server = createServer((sock) => {
 })
 
 let address
-if (process.platform === 'win32') address = `\\\\.\\pipe\\yogurt-mcp-${randomBytes(16).toString('hex')}`
+if (process.platform === 'win32') address = `\\\\.\\pipe\\be-mo-mcp-${randomBytes(16).toString('hex')}`
 else { address = join(profile, 'mcp.sock'); if (existsSync(address)) unlinkSync(address) }
 server.listen(address, () => {
   if (process.platform === 'win32') { writeFileSync(join(profile, 'mcp.pipe.part'), address); renameSync(join(profile, 'mcp.pipe.part'), join(profile, 'mcp.pipe')) }

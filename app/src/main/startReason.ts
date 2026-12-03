@@ -1,7 +1,7 @@
 /** Why this Bé Mõ is running, so a log says what opened it and an AI app's start can stay out of the way (#147) */
 export type StartReason = 'login' | 'ai-app' | 'update' | 'user'
 
-/** what yogurt-mcp passes, next to --hidden, when an AI app starts Bé Mõ */
+/** what be-mo-mcp passes, next to --hidden, when an AI app starts Bé Mõ */
 export const AI_APP_ARG = '--started-by=ai-app'
 
 /**

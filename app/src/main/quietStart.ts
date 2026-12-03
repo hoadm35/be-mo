@@ -4,7 +4,7 @@ import type { StartReason } from './startReason'
 export const QUIT_AFTER_MS = 2 * 60_000
 
 /**
- * A Bé Mõ an AI app started (yogurt-mcp, while Bé Mõ was closed) only serves that app: no window, no call watching,
+ * A Bé Mõ an AI app started (be-mo-mcp, while Bé Mõ was closed) only serves that app: no window, no call watching,
  * so no "Take notes?" for a call the person never asked about (#147: Discord, always on the mic, popped up minutes
  * after every quit). The person opening Bé Mõ (window, tray, Dock) makes it a normal Bé Mõ from then on.
  * Until then it quits by itself once no AI app has been connected for QUIT_AFTER_MS, so a quit Bé Mõ doesn't stay

@@ -161,9 +161,9 @@ const BACKGROUND = process.env.YOGURT_BACKGROUND === '1'
 let quietStart: ReturnType<typeof createQuietStart> | undefined
 /** work a quiet Bé Mõ waits for before quitting by itself (set once notes and setup exist) */
 let busyNow = () => !!activeMeeting()
-/** Linux: the program that started Bé Mõ (an older yogurt-mcp passed only --hidden); elsewhere it costs a process to ask */
+/** Linux: the program that started Bé Mõ (an older be-mo-mcp passed only --hidden); elsewhere it costs a process to ask */
 const parentName = () => { if (process.platform !== 'linux') return undefined; try { return readFileSync(`/proc/${process.ppid}/comm`, 'utf8').trim() } catch { return undefined } }
-// an AI app's yogurt-mcp or the login item starting Bé Mõ while it was still opening (--hidden) brings no window forward
+// an AI app's be-mo-mcp or the login item starting Bé Mõ while it was still opening (--hidden) brings no window forward
 app.on('second-instance', (_e, argv) => {
   if (!app.isReady()) return
   const why: StartReason = startReason({ argv, env: {} })
@@ -645,7 +645,7 @@ app.whenReady().then(() => {
   // #147: which start this was (login, an AI app, an update, the person), so a log says what opened Bé Mõ
   const started = startReason({ argv: process.argv, env: process.env, parent: parentName(), openedAtLogin: openedAtLogin() })
   console.info('APP', `started by=${started} args=${startArgs(process.argv)}`)
-  // #147: the person quit Bé Mõ, so an AI app (an older yogurt-mcp) doesn't start it until they open it themselves
+  // #147: the person quit Bé Mõ, so an AI app (an older be-mo-mcp) doesn't start it until they open it themselves
   if (startedAfterQuit(userDataDir(), started)) { console.info('APP the person quit Bé Mõ: not starting for an AI app'); app.quit(); return }
   app.on('will-quit', () => quitting(userDataDir()))
   quietStart = createQuietStart({ reason: started, quit: () => app.quit(), busy: () => busyNow() })
@@ -1611,7 +1611,7 @@ app.whenReady().then(() => {
   ipcMain.handle('nav:current', () => route)
   ipcMain.handle('nav:take-ask', () => { const pending = pendingAsk; pendingAsk = false; return pending })
   // opened at login: just the menu bar, until a call or a click
-  // opened by an AI app's yogurt-mcp: the same, so no window jumps in front of it, and no call watching either (#147)
+  // opened by an AI app's be-mo-mcp: the same, so no window jumps in front of it, and no call watching either (#147)
   if (quietStart!.window()) createWindow()
   startDetection()
   void setup.start()

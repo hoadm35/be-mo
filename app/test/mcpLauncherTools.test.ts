@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { setup } from './mcpRig'
 
 /**
- * The yogurt-mcp npm package (integrations/mcp) answers a computer without Bé Mõ with the same words and tool
+ * The be-mo-mcp npm package (integrations/mcp) answers a computer without Bé Mõ with the same words and tool
  * list as the app. Its copy is written from here, and this fails when the app's tools change without it:
  * npm run tools, in integrations/mcp
  */

@@ -31,6 +31,6 @@ describe('why Bé Mõ started (#147)', () => {
     expect(startArgs(['Bé Mõ'])).toBe('none')
   })
   it('is what both be-mo-mcp helpers pass when they start Bé Mõ', () => {
-    for (const f of ['native/yogurt-mcp-relay/src/main.rs', 'native/yogurt-mcp/main.swift']) expect(readFileSync(join(__dirname, '..', f), 'utf8')).toContain(`"${AI_APP_ARG}"`)
+    for (const f of ['native/be-mo-mcp-relay/src/main.rs', 'native/be-mo-mcp/main.swift']) expect(readFileSync(join(__dirname, '..', f), 'utf8')).toContain(`"${AI_APP_ARG}"`)
   })
 })

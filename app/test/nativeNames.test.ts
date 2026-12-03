@@ -5,8 +5,8 @@ import { expect, it } from 'vitest'
 const read = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8')
 
 it('builds the MCP relay under the name native.mjs and the signer expect, on every platform', () => {
-  const bin = /\[\[bin\]\]\s*name\s*=\s*"([^"]+)"/.exec(read('native/yogurt-mcp-relay/Cargo.toml'))?.[1]
-  const wanted = /\['yogurt-mcp-relay',\s*'([^']+)'\]/.exec(read('scripts/native.mjs'))?.[1]
+  const bin = /\[\[bin\]\]\s*name\s*=\s*"([^"]+)"/.exec(read('native/be-mo-mcp-relay/Cargo.toml'))?.[1]
+  const wanted = /\['be-mo-mcp-relay',\s*'([^']+)'\]/.exec(read('scripts/native.mjs'))?.[1]
   expect(wanted).toBe('be-mo-mcp')
   expect(bin).toBe(wanted)
 })

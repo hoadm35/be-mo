@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the Mac helpers (Apple Silicon) into resources/bin: yogurt-mac (calendar, mic apps, names from calls),
-# yogurt-audio (recording), yogurt-mcp (AI apps reading meetings), and whisper-server and parakeet-server (speech to text,
+# yogurt-audio (recording), be-mo-mcp (AI apps reading meetings), and whisper-server and parakeet-server (speech to text,
 # built from a pinned whisper.cpp).
 # Skipped off a Mac, or when a helper is newer than its source.
 set -e
@@ -9,12 +9,10 @@ cd "$(dirname "$0")/.."
 mkdir -p resources/bin
 # the helper's old name from before the rename: left in the folder it would be packed and fail signing
 rm -f resources/bin/yogurt-mcp
-for name in yogurt-mac yogurt-audio yogurt-mcp; do
+for name in yogurt-mac yogurt-audio be-mo-mcp; do
   src=native/$name/main.swift
   plist=native/$name/Info.plist
-  # the AI-apps helper is installed as be-mo-mcp (its source folder keeps the upstream name)
-  bin=$name; [ "$name" = yogurt-mcp ] && bin=be-mo-mcp
-  out=resources/bin/$bin
+  out=resources/bin/$name
   if [ -f "$out" ] && [ "$out" -nt "$src" ] && [ "$out" -nt "$plist" ]; then continue; fi
   # the plist is embedded so the system's Calendar, Microphone and audio recording prompts have Yogurt's words.
   # 14.4: Core Audio process taps arrived in 14.2, their permission prompt in 14.4

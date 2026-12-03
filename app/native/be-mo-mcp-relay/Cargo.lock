@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "yogurt-mcp"
+name = "be-mo-mcp"
 version = "0.1.0"

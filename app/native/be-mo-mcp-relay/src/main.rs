@@ -1,5 +1,5 @@
-//! yogurt-mcp for Windows and Linux: what an AI app (Claude, Cursor, …) starts to read Bé Mõ's meetings over MCP.
-//! The same as native/yogurt-mcp (Swift, Mac): it only passes messages, the AI app's stdin to Bé Mõ and Bé Mõ's
+//! be-mo-mcp for Windows and Linux: what an AI app (Claude, Cursor, …) starts to read Bé Mõ's meetings over MCP.
+//! The same as native/be-mo-mcp (Swift, Mac): it only passes messages, the AI app's stdin to Bé Mõ and Bé Mõ's
 //! answers to stdout. Linux: the Unix socket in the profile folder. Windows: the named pipe whose name Bé Mõ
 //! writes to mcp.pipe in the profile folder. The MCP server itself is in the app (src/main/mcp).
 //! Bé Mõ not open: it is started in the background first, unless the person quit it themselves (#147).
@@ -20,7 +20,7 @@ const QUIT_MARKER: &str = "quit-by-user";
 #[cfg_attr(windows, allow(dead_code))]
 const TOO_LONG: &str = "Bé Mõ's folder path is too long for its connection.";
 #[cfg_attr(unix, allow(dead_code))]
-const PIPE_PREFIX: &str = r"\\.\pipe\yogurt-mcp-";
+const PIPE_PREFIX: &str = r"\\.\pipe\be-mo-mcp-";
 #[cfg_attr(windows, allow(dead_code))]
 /// a Unix socket path, its ending zero included, fits in sun_path (108 bytes on Linux)
 const SUN_PATH: usize = 108;
@@ -361,21 +361,21 @@ mod tests {
     }
 
     #[test]
-    fn only_yogurts_own_pipe_names_are_followed() {
-        assert_eq!(pipe_name("\\\\.\\pipe\\yogurt-mcp-0a1B\r\n"), Some(r"\\.\pipe\yogurt-mcp-0a1B"));
-        assert_eq!(pipe_name(r"\\.\pipe\yogurt-mcp-"), None);
+    fn only_be_mos_own_pipe_names_are_followed() {
+        assert_eq!(pipe_name("\\\\.\\pipe\\be-mo-mcp-0a1B\r\n"), Some(r"\\.\pipe\be-mo-mcp-0a1B"));
+        assert_eq!(pipe_name(r"\\.\pipe\be-mo-mcp-"), None);
         assert_eq!(pipe_name(r"\\.\pipe\other"), None);
-        assert_eq!(pipe_name(r"\\.\pipe\yogurt-mcp-ab\..\other"), None);
-        assert_eq!(pipe_name(r"\\server\pipe\yogurt-mcp-ab"), None);
+        assert_eq!(pipe_name(r"\\.\pipe\be-mo-mcp-ab\..\other"), None);
+        assert_eq!(pipe_name(r"\\server\pipe\be-mo-mcp-ab"), None);
         assert_eq!(pipe_name(""), None);
     }
 
     #[test]
-    fn yogurt_is_started_from_where_it_said() {
+    fn be_mo_is_started_from_where_it_said() {
         assert_eq!(launch_target(false, Some("/home/sam/Apps/Bé Mõ.AppImage\n".into()), None), Some(PathBuf::from("/home/sam/Apps/Bé Mõ.AppImage")));
         assert_eq!(launch_target(true, Some(r"D:\Bé Mõ\Bé Mõ.exe".into()), None), Some(PathBuf::from(r"D:\Bé Mõ\Bé Mõ.exe")));
         // Linux with nothing recorded: no idea where the AppImage is
-        assert_eq!(launch_target(false, None, Some("/home/sam/.config/Bé Mõ/bin/yogurt-mcp".into())), None);
+        assert_eq!(launch_target(false, None, Some("/home/sam/.config/Bé Mõ/bin/be-mo-mcp".into())), None);
         assert_eq!(launch_target(false, Some("  ".into()), None), None);
     }
 
@@ -384,18 +384,18 @@ mod tests {
     fn windows_falls_back_to_the_install_folder() {
         let exe = PathBuf::from(r"C:\Users\sam\AppData\Local\Programs\Bé Mõ\resources\bin\be-mo-mcp.exe");
         assert_eq!(launch_target(true, None, Some(exe)), Some(PathBuf::from(r"C:\Users\sam\AppData\Local\Programs\Bé Mõ\Bé Mõ.exe")));
-        assert_eq!(launch_target(true, None, Some(PathBuf::from(r"C:\tools\yogurt-mcp.exe"))), None);
+        assert_eq!(launch_target(true, None, Some(PathBuf::from(r"C:\tools\be-mo-mcp.exe"))), None);
     }
 
     #[test]
-    fn yogurt_is_told_an_ai_app_started_it() {
+    fn be_mo_is_told_an_ai_app_started_it() {
         let c = command(Path::new("Bé Mõ"));
         let args: Vec<_> = c.get_args().collect();
         assert_eq!(args, ["--hidden", "--started-by=ai-app"]);
     }
 
     #[test]
-    fn yogurt_is_not_started_after_the_person_quit_it() {
+    fn be_mo_is_not_started_after_the_person_quit_it() {
         let dir = env::temp_dir().join(format!("ym-quit-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let _ = std::fs::remove_file(dir.join(QUIT_MARKER));
