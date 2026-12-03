@@ -127,7 +127,7 @@ import type { NoteSaveResult, StartResult } from '../shared/types'
 protocol.registerSchemesAsPrivileged([{ scheme: AUDIO_SCHEME, privileges: { standard: true, secure: true, stream: true } }])
 
 app.setName('Bé Mõ')
-app.setAboutPanelOptions({ applicationName: 'Bé Mõ', applicationVersion: app.getVersion(), copyright: 'Bé Mõ · Sun Group BCNTT' })
+app.setAboutPanelOptions({ applicationName: 'Bé Mõ', applicationVersion: app.getVersion(), copyright: 'Bé Mõ · Đào Mạnh Hoà' })
 // Windows shows notifications only for an app with this id (the installer's shortcut carries the same one, electron-builder appId)
 if (process.platform === 'win32') app.setAppUserModelId('vn.hoadm.bemo')
 app.setPath('userData', userDataDir())
