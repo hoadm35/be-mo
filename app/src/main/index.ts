@@ -99,6 +99,8 @@ import { hookFolders } from './foldersIpc'
 import { granolaUsed } from './granola'
 import { hookGranola } from './granolaIpc'
 import { hookCaptionImport } from './captionsIpc'
+import { createAiProvider } from './aiProvider'
+import { hookAiProvider } from './aiProviderIpc'
 import { meetingImporter } from './mcp/importMeeting'
 import type { McpApp } from './mcp/server'
 import { hookMcp } from './mcp'
@@ -1163,6 +1165,8 @@ app.whenReady().then(() => {
     setSummaryTiming: v => preferences.setSummaryTiming(v),
   }
   const importer = meetingImporter({ store, me, app: meetingActions }, () => undefined, () => {})
+  const aiProvider = createAiProvider({ file: settingsFile, seal: sealSecret, open: openSecret, changed: () => win?.webContents.send('ai:on-state', aiProvider.state()) })
+  hookAiProvider({ window: () => win, service: aiProvider })
   hookCaptionImport({ window: () => win, save: a => importer.one(a) as { id: string } })
   hookGranola({
     settingsFile, usedGranola, window: () => win, save: importer.one,

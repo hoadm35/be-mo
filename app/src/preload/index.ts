@@ -5,7 +5,7 @@ import type { WidgetLayout } from '../shared/widgetMorph'
 import { contextBridge, ipcRenderer } from 'electron'
 import { capabilities, platformOf } from '../shared/platform'
 import { phoneCompanionOn, type CompanionStatus } from '../shared/companion'
-import type { AutoExportState, ChatView, ConversationSummary, ConversationView, NoteView, PromptAction, SetupState, UpdateStatus, WidgetView, YogurtApi } from '../shared/types'
+import type { AiState, AutoExportState, ChatView, ConversationSummary, ConversationView, NoteView, PromptAction, SetupState, UpdateStatus, WidgetView, YogurtApi } from '../shared/types'
 
 const api: YogurtApi = {
   reportRendererError: report => ipcRenderer.send('renderer:error', report),
@@ -163,6 +163,18 @@ const api: YogurtApi = {
     save: (id, side) => ipcRenderer.invoke('share:save', id, side),
   },
   audioUpload,
+  ai: {
+    state: () => ipcRenderer.invoke('ai:state'),
+    onState: (cb) => {
+      const on = (_e: unknown, s: AiState) => cb(s)
+      ipcRenderer.on('ai:on-state', on)
+      return () => { ipcRenderer.removeListener('ai:on-state', on) }
+    },
+    saveKey: (p, key, model) => ipcRenderer.invoke('ai:save-key', p, key, model),
+    clearKey: (p) => ipcRenderer.invoke('ai:clear-key', p),
+    choose: (t) => ipcRenderer.invoke('ai:choose', t),
+    setAuto: (on) => ipcRenderer.invoke('ai:set-auto', on),
+  },
   captions: { import: () => ipcRenderer.invoke('captions:import') },
   audio: {
     delete: (id) => ipcRenderer.invoke('audio:delete', id),

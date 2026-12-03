@@ -251,6 +251,15 @@ export type YogurtApi = {
     /** the file just exported, in Finder */
     show(): void
   }
+  /** which AI writes the summaries (main/aiProvider.ts). Keys never come back: only hasKey and the last 4 characters */
+  ai: {
+    state(): Promise<AiState>
+    onState(cb: (s: AiState) => void): () => void
+    saveKey(provider: AiProvider, key: string, model?: string): Promise<{ ok: true } | { ok: false; error: string }>
+    clearKey(provider: AiProvider): Promise<void>
+    choose(target: AiTarget): Promise<{ ok: true } | { ok: false; error: 'no-key' }>
+    setAuto(on: boolean): Promise<void>
+  }
   /** a meeting's recording, played at yogurt-audio://<meetingId>/<track> */
   captions: {
     /** pick a .vtt/.srt file and make a meeting from it; null when the picker was cancelled */
@@ -567,3 +576,7 @@ export type McpStatus = { enabled: boolean; changes: boolean; clients: string[];
 export type UpdateStatus = { version: string; available: boolean; on: boolean; state: 'idle' | 'checking' | 'latest' | 'downloading' | 'ready' | 'error'; next?: string; dismissed?: boolean }
 
 export type StoredMeeting = { id: string; title: string; date: number; durationMs: number; audioBytes: number; textBytes: number }
+
+export type AiProvider = 'claude' | 'openai' | 'gemini'
+export type AiTarget = 'local' | AiProvider
+export type AiState = { chosen: AiTarget; auto: boolean; providers: Array<{ provider: AiProvider; hasKey: boolean; last4?: string; model: string }> }
