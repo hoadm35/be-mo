@@ -28,7 +28,7 @@ const wait = (ms = 5) => new Promise((r) => setTimeout(r, ms))
 /** two voices taking turns: the lines of the other side, each a voice of its own in turn */
 const twoVoices: TellApart = async (request) => ({ turns: request.spans.map((s, i) => ({ ...s, voice: i % 2 })), voices: 2 })
 
-function setup(o: { tellApart?: TellApart; on?: () => boolean; model?: () => string | undefined; recording?: () => boolean; smallMac?: boolean; summaryWaitMs?: number; speakers?: Array<string | null>; room?: Array<string | null>; passed?: Map<string, number>; audio?: (track: string) => string | null } = {}) {
+function setup(o: { tellApart?: TellApart; on?: () => boolean; model?: () => string | undefined; recording?: () => boolean; smallMac?: boolean; summaryWaitMs?: number; speakers?: Array<string | null>; room?: Array<string | null>; passed?: Map<string, number>; audio?: (track: string) => string | null; withProgress?: boolean } = {}) {
   const store = openStore(join(tmp(), 'yogurt.db'))
   stores.push(store)
   const m = store.createMeeting({ title: 'Sync', startedAt: 1, endedAt: 2, eventId: null, app: null, attendees: [], state: 'stopped' })
@@ -41,16 +41,17 @@ function setup(o: { tellApart?: TellApart; on?: () => boolean; model?: () => str
   const changed: string[] = [], logs: string[] = []
   const passed = o.passed ?? new Map<string, number>()
   const asked: Array<Parameters<TellApart>[0]> = []
-  const tellApart: TellApart = (request, signal) => { asked.push(request); return (o.tellApart ?? twoVoices)(request, signal) }
+  const progress: Array<import('../src/shared/voicesProgress').VoicesProgress | null> = []
+  const tellApart: TellApart = (request, signal, onProgress) => { asked.push(request); return (o.tellApart ?? twoVoices)(request, signal, onProgress) }
   const voices = hookVoices({
     store, queue, on: o.on ?? (() => true), model: o.model ?? (() => '/models/voices/voice.onnx'),
     trackFile: (_id, track) => (o.audio ? o.audio(track) : `/meetings/${track}.ogg`), helper: () => '/bin/yogurt-audio', tellApart,
     passed: { version: (id) => passed.get(id), add: (id, version) => { passed.set(id, version) } }, meetings: () => store.meetings({ limit: 50 }).map((x) => x.id),
-    changed: (id) => changed.push(id), log: (s) => logs.push(s), summaryWaitMs: o.summaryWaitMs,
+    changed: (id) => changed.push(id), log: (s) => logs.push(s), summaryWaitMs: o.summaryWaitMs, progress: (_id, p) => progress.push(p),
   })
   const them = () => store.segments(m.id).filter((s) => s.track === 'them').map((s) => s.speaker)
   const mic = () => store.segments(m.id).filter((s) => s.track === 'me').map((s) => s.speaker)
-  return { store, m, queue, voices, changed, logs, asked, them, mic, passed }
+  return { store, m, queue, voices, changed, logs, asked, them, mic, passed, progress }
 }
 
 describe('telling the voices of a finished meeting apart', () => {
@@ -132,6 +133,38 @@ describe('telling the voices of a finished meeting apart', () => {
     await expect(s.voices.run(s.m.id)).resolves.toBeUndefined()
     await expect(s.voices.forSummary(s.m.id)).resolves.toBeUndefined()
     expect(s.them()).toEqual([null, null, null, null])
+  })
+})
+
+describe('telling the voices apart shows that it is working', () => {
+  it('goes waiting, listening with the share of the recording read, grouping, then nothing', async () => {
+    const s = setup({ tellApart: async (r, signal, onProgress) => { onProgress?.(4.4); onProgress?.(8.8); return twoVoices(r, signal) } })
+    await s.voices.run(s.m.id)
+    expect(s.progress).toEqual([{ phase: 'waiting' }, { phase: 'listening', fraction: 0 }, { phase: 'listening', fraction: 0.5 }, { phase: 'grouping' }, null])
+  })
+  it('ends with nothing when the pass fails', async () => {
+    const s = setup({ tellApart: async () => { throw new Error('the voices process ended (1)') } })
+    await s.voices.run(s.m.id)
+    expect(s.progress.at(-1)).toBeNull()
+  })
+  it('shows waiting again when a recording stops the pass on a small Mac, and nothing once it is done', async () => {
+    let recording = false, tries = 0
+    const s = setup({ recording: () => recording, smallMac: true, tellApart: (r, signal) => new Promise((resolve, reject) => {
+      if (++tries === 2) return resolve(twoVoices(r, signal))
+      signal.addEventListener('abort', () => reject(new Error('stopped')))
+    }) })
+    const run = s.voices.run(s.m.id)
+    await until(() => expect(tries).toBe(1))
+    recording = true; s.queue.recordingChanged()
+    await until(() => expect(s.progress.at(-1)).toEqual({ phase: 'waiting' }))
+    recording = false; s.queue.recordingChanged()
+    await run
+    expect(s.progress.at(-1)).toBeNull()
+  })
+  it('shows nothing when it is off, or every line has a name', async () => {
+    const off = setup({ on: () => false }); await off.voices.run(off.m.id)
+    const named = setup({ speakers: ['A', 'A', 'A', 'A'] }); await named.voices.run(named.m.id)
+    expect(off.progress).toEqual([]); expect(named.progress).toEqual([])
   })
 })
 

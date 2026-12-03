@@ -1,5 +1,7 @@
 import { InlineError, ReadError } from '../components/InlineError'
 import { TranscriptionControl, transcriptionNotice } from '../components/Transcription'
+import { VoicesProgressLine } from '../components/VoicesProgressLine'
+import { useVoicesProgress } from '../voicesProgress'
 import { transcriptionBusy } from '../../../shared/transcription'
 import { citationTargetIndex } from '../../../shared/citations'
 import { NoteReadingPane } from '../components/NoteReadingPane'
@@ -72,6 +74,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   folderSuggestion?: FolderSuggestion
   onResumeRequested?: () => void
 }) {
+  const voicesNow = useVoicesProgress()[id]
   const [meetingReadFailed, setMeetingReadFailed] = useState(false)
   const [notesReadFailed, setNotesReadFailed] = useState(false)
   const retryMeeting = useRef<() => void>(() => {})
@@ -490,6 +493,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
                 /> : manualSummary && notes.status === 'idle' ? <ManualSummary meetingId={id} disabled={!generation || !!generation.reason} onGenerate={requestRewrite} /> : <Enhanced key={id} meetingId={id} presentation={summaryState} focus={primary === 'notes' && at?.ms === null ? at : undefined} notes={notes} disabled={starting} onChange={(md) => { setEditedHere(true); const next = { ...current.current!, enhanced: md }; current.current = next; setNotes(next); enhancedSave.change(md) }} onBlur={enhancedSave.flush} onRetry={requestRewrite} />}
           </NoteReadingPane>
           {(primary === 'transcript' || transcriptVisited) && <section hidden={primary !== 'transcript'} id="note-transcript-panel" role="tabpanel" aria-labelledby="note-transcript-tab" className="note-content note-transcript-pane">
+            {voicesNow && <div className="px-4 pt-2 text-xs text-muted"><VoicesProgressLine p={voicesNow} /></div>}
             <Transcript notice={recording && waitingForTranscript ? { kind: m.transcriptionState === 'manual' ? 'manual-call' : 'after-call' } :
               hasAudio && (m.transcriptionPending || !hasTranscript) || m.transcriptionState === 'waiting-model' || m.transcriptionState === 'waiting-recording'
                 ? transcriptionNotice(m.transcriptionState, () => void runTranscript(), recording || !!m.stopSavePending)

@@ -65,6 +65,11 @@ export type YogurtApi = {
     onState(cb: (state: import('./beta').VoiceModelState) => void): () => void
     retry(): Promise<void>
   }
+  /** telling speakers apart, meeting by meeting: where each pass has got to (a meeting not in it has none running) */
+  voicesProgress: {
+    all(): Promise<Record<string, import('./voicesProgress').VoicesProgress>>
+    on(cb: (id: string, p: import('./voicesProgress').VoicesProgress | null) => void): () => void
+  }
   /** the "Take notes?" and "Stop recording?" card */
   prompt: {
     state(): Promise<PromptView | null>

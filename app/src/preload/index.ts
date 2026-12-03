@@ -41,6 +41,14 @@ const api: YogurtApi = {
     },
     retry: () => ipcRenderer.invoke('voices:retry'),
   },
+  voicesProgress: {
+    all: () => ipcRenderer.invoke('voices:progress-all'),
+    on: (cb) => {
+      const on = (_e: unknown, id: string, p: Parameters<typeof cb>[1]) => cb(id, p)
+      ipcRenderer.on('voices:progress', on)
+      return () => { ipcRenderer.removeListener('voices:progress', on) }
+    },
+  },
   prompt: {
     state: () => ipcRenderer.invoke('prompt:state'),
     act: (a: PromptAction) => { void ipcRenderer.invoke('prompt:act', a) },

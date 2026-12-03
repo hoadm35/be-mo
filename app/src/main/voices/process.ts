@@ -26,7 +26,7 @@ export function workerEnv(env: NodeJS.ProcessEnv, platform: string = process.pla
  * recording started on a small Mac, the meeting deleted): the process is killed and this rejects.
  * workerPath: the worker's bundle (out/main/voices.js).
  */
-export const voicesProcess = (workerPath: string): TellApart => (request, signal) => new Promise((resolve, reject) => {
+export const voicesProcess = (workerPath: string): TellApart => (request, signal, onProgress) => new Promise((resolve, reject) => {
   if (signal.aborted) { reject(new Error('stopped')); return }
   const proc = utilityProcess.fork(workerPath, [], { serviceName: 'Bé Mõ Voices', env: workerEnv(process.env) })
   let done = false, logged = 0
@@ -35,7 +35,7 @@ export const voicesProcess = (workerPath: string): TellApart => (request, signal
   signal.addEventListener('abort', stop)
   proc.on('message', (e: VoicesEvent) => {
     // main.log says how far a long recording has been read, every ten minutes of it
-    if (e.type === 'progress') { if (e.seconds - logged >= 600) { logged = e.seconds; console.info(`voices: ${Math.round(e.seconds / 60)} min read`) } return }
+    if (e.type === 'progress') { onProgress?.(e.seconds); if (e.seconds - logged >= 600) { logged = e.seconds; console.info(`voices: ${Math.round(e.seconds / 60)} min read`) } return }
     if (e.type === 'result') end(() => resolve(e))
     else end(() => reject(new Error(e.type === 'error' ? e.message : 'an answer that was not asked for')))
   })

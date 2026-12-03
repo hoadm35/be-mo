@@ -922,6 +922,9 @@ app.whenReady().then(() => {
     onAudio: (fn) => onCaptureStart((c, id) => fn(id, (cb) => c.on('pcm', (track, ms, samples) => cb(track, ms, samples)))),
     embed: embedProcess(join(__dirname, 'voices.js')), dirOf: (id) => join(userDataDir(), 'meetings', id),
   })
+  // where each meeting's voices pass has got to, for the list and the meeting page (a window opened later asks for it)
+  const voicesProgress = new Map<string, import('../shared/voicesProgress').VoicesProgress>()
+  ipcMain.handle('voices:progress-all', () => Object.fromEntries(voicesProgress))
   const voices = hookVoices({
     early,
     store, queue, on: speakersApart, model: voicesModel.path, off: isFake() && process.env.YOGURT_FAKE_VOICES !== '1', fake: isFake(),
@@ -929,6 +932,7 @@ app.whenReady().then(() => {
     passed: passedMeetings(join(userDataDir(), 'voices-passed.json')),
     meetings: () => store.meetings({ limit: 1000 }).filter(m => m.state === 'stopped' || m.state === 'done').map(m => m.id),
     helper: audioHelperPath, tellApart: voicesProcess(join(__dirname, 'voices.js')),
+    progress: (id, p) => { if (p) voicesProgress.set(id, p); else voicesProgress.delete(id); win?.webContents.send('voices:progress', id, p) },
     changed: (id) => { win?.webContents.send('transcript:speakers', id); sendWidgetTranscript('transcript:speakers', id); win?.webContents.send('meetings:changed'); notes.applyPeople(id) },
   })
   // every finished meeting, whenever its summary is written (or never): once its transcript and the call's names are in.

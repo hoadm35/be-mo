@@ -3,6 +3,7 @@ import type { Queue } from '../notes/queue'
 import { inRoom, micBlank } from '../../shared/micVoice'
 import { nameVoices, unnamed } from './assign'
 import type { VoicesRequest } from './worker'
+import type { VoicesProgress } from '../../shared/voicesProgress'
 
 /**
  * Who said what, told apart by voice once a meeting is over. Runs after the transcript is final and the call app's
@@ -31,7 +32,8 @@ export const VOICES_WAIT_MS = 2 * 60_000
 
 type Told = { turns: Array<{ startMs: number; endMs: number; voice: number }>; voices: number; short?: { byVoice: number; byNeighbour: number }; windows?: { embedded: number; known: number } }
 /** One recording's voices told apart (process.ts runs the worker); rejects when stopped through the signal */
-export type TellApart = (request: VoicesRequest, signal: AbortSignal) => Promise<Told>
+/** onProgress: seconds of the recording read so far (told every few seconds) */
+export type TellApart = (request: VoicesRequest, signal: AbortSignal, onProgress?: (seconds: number) => void) => Promise<Told>
 
 export function hookVoices(p: {
   store: Pick<Store, 'meeting' | 'segments' | 'setSegmentSpeakers' | 'speakerOrder'>
@@ -62,6 +64,8 @@ export function hookVoices(p: {
    * with the same naming and refresh as the real thing */
   fake?: boolean
   summaryWaitMs?: number
+  /** where a meeting's pass has got to, for the list and the meeting page; null when there is none (done, failed, not due) */
+  progress?: (id: string, p: VoicesProgress | null) => void
   log?: (msg: string) => void
 }) {
   const log = p.log ?? ((s: string) => console.info(s))
@@ -92,7 +96,19 @@ export function hookVoices(p: {
     // every line of that side, named or not: names already there carry over to the rest of their voice
     const spans = sideOf(id).lines.map(s => ({ startMs: s.startMs, endMs: s.endMs }))
     const pre = p.early?.ready(id, track, spans)
-    const { turns, voices, short, windows } = p.fake ? await fakeVoices(spans) : await p.tellApart({ file, helper: p.helper(), embedding, spans, ...(pre ? { known: pre.known, clips: pre.clips } : {}) }, signal)
+    // the share of the recording read: up to where the last line of this side ends, which is as far as the pass listens
+    const audioSeconds = Math.max(0, ...spans.map(s => s.endMs)) / 1000
+    p.progress?.(id, { phase: 'listening', fraction: 0 })
+    const onProgress = (seconds: number) => p.progress?.(id, audioSeconds > 0 && seconds >= audioSeconds - 1 ? { phase: 'grouping' } : { phase: 'listening', fraction: audioSeconds > 0 ? Math.min(1, seconds / audioSeconds) : 0 })
+    let told: Told
+    try {
+      told = p.fake ? await fakeVoices(spans) : await p.tellApart({ file, helper: p.helper(), embedding, spans, ...(pre ? { known: pre.known, clips: pre.clips } : {}) }, signal, onProgress)
+    } catch (e) {
+      // stopped for a recording: it is run again from the start, behind the queue
+      if (signal.aborted) p.progress?.(id, { phase: 'waiting' })
+      throw e
+    }
+    const { turns, voices, short, windows } = told
     // stopped for a recording: the queue runs it again from the start afterwards
     signal.throwIfAborted()
     // read again: the call app's names may have come while this ran, and they stand
@@ -116,15 +132,17 @@ export function hookVoices(p: {
     if (p.off || !p.on()) return Promise.resolve()
     const pending = runs.get(id)
     if (pending) return pending
+    let shown = false
     const job = Promise.resolve().then(() => {
         if (!due(id)) return
+        if (p.fake || p.model() !== undefined) { shown = true; p.progress?.(id, { phase: 'waiting' }) }
         const queued = p.queue.enqueue(signal => pass(id, signal), 'voices', id)
         // low: behind everything else (a meeting from earlier, caught up on)
         if (low) p.queue.later(id, 'voices')
         return queued
       })
       .catch(e => console.error('voices: telling the voices apart failed', e))
-      .finally(() => { runs.delete(id) })
+      .finally(() => { runs.delete(id); if (shown) p.progress?.(id, null) })
     runs.set(id, job)
     return job
   }
