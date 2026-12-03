@@ -2,6 +2,8 @@
 
 **Biên bản họp tự động, chạy ngay trên máy bạn, không có bot trong cuộc gọi.**
 
+🌐 Trang chủ: **[hoadm.cloud](https://www.hoadm.cloud/)**
+
 Bé Mõ ghi âm micro và âm thanh cuộc gọi, chép lời, rồi viết biên bản họp bằng tiếng Việt hoặc tiếng Anh. Mặc định mọi thứ xử lý trên máy. Muốn nhanh hơn, bạn có thể dùng API key của Claude, ChatGPT hoặc Gemini để viết tóm tắt.
 
 > Bé Mõ là bản fork cá nhân của [Yogurt](https://github.com/FrigadeHQ/yogurt) (© 2026 Frigade, giấy phép MIT), do **Đào Mạnh Hoà** (Sun Group BCNTT) chỉnh sửa cho nhu cầu họp bằng tiếng Việt. Thông báo bản quyền gốc được giữ nguyên trong [LICENSE](LICENSE) và [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Dự án dùng cá nhân, không thương mại, không liên kết với Frigade.

@@ -61,5 +61,6 @@
   "desktopName": "yogurt.desktop",
   "description": "Free, private, open-source AI meeting notes for Mac, Windows and Linux.",
   "author": "Đào Mạnh Hoà",
+  "homepage": "https://www.hoadm.cloud/",
   "license": "MIT"
 }
