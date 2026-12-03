@@ -127,7 +127,7 @@ jobs:
           # sign-in above; without the repository's Azure variables the installer stays unsigned
           SIGN: ${{ inputs.release && vars.AZURE_CLIENT_ID != '' }}
           # the name on the certificate, exactly as Microsoft validated it
-          PUBLISHER: ${{ vars.WINDOWS_PUBLISHER_NAME || 'Frigade Inc.' }}
+          PUBLISHER: ${{ vars.WINDOWS_PUBLISHER_NAME || 'Đào Mạnh Hoà' }}
           PROFILE: ${{ vars.WINDOWS_CERT_PROFILE || 'yogurt' }}
         run: |
           cd app

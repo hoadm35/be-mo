@@ -1,3 +1,5 @@
+> **Bé Mõ** là bản fork cá nhân của [Yogurt](https://github.com/FrigadeHQ/yogurt) (© 2026 Frigade, giấy phép MIT), do Đào Mạnh Hoà chỉnh sửa. Thông báo bản quyền gốc được giữ trong [LICENSE](LICENSE) và [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Phần mô tả bên dưới là của Yogurt gốc.
+
 <p align="center"><a href="https://yogurt.so?utm_source=github&utm_medium=readme&utm_campaign=yogurt"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-banner-app-dark.webp"><img src="docs/assets/readme-banner-app-light.webp" width="880" alt="Yogurt. AI meeting notes without a bot. The app showing a launch planning meeting with Ask open."></picture></a></p>
 
 <div align="center"><strong>Yogurt</strong></div>
@@ -231,4 +233,4 @@ Meeting data stays local; Yogurt goes online for model downloads and update chec
 
 ---
 
-Made by [Frigade](https://frigade.com?utm_source=github&utm_medium=readme&utm_campaign=yogurt), [MIT license](LICENSE).
+Bé Mõ: Đào Mạnh Hoà. Original Yogurt: made by [Frigade](https://frigade.com), [MIT license](LICENSE).

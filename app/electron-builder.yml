@@ -1,6 +1,6 @@
 appId: vn.hoadm.bemo
 productName: Bé Mõ
-copyright: Copyright © 2026 Frigade
+copyright: Copyright © 2026 Đào Mạnh Hoà. Based on Yogurt, Copyright © 2026 Frigade (MIT)
 # Bé Mõ is installed by hand on the owner's own computers: no publish target, so the app never updates itself from Yogurt's releases
 extraMetadata:
   name: yogurt
