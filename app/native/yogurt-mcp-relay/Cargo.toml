@@ -9,7 +9,7 @@ publish = false
 license = "MIT"
 
 [[bin]]
-name = "yogurt-mcp"
+name = "be-mo-mcp"
 path = "src/main.rs"
 
 [profile.release]

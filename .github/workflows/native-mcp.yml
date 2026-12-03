@@ -35,13 +35,13 @@ jobs:
       - run: cargo test --locked
       - run: cargo build --release --locked
       - name: Smoke test
-        run: node smoke/smoke.mjs target/release/yogurt-mcp
+        run: node smoke/smoke.mjs target/release/be-mo-mcp
       - name: Linked libraries (glibc only)
-        run: ldd target/release/yogurt-mcp && objdump -T target/release/yogurt-mcp | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1
+        run: ldd target/release/be-mo-mcp && objdump -T target/release/be-mo-mcp | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: yogurt-mcp-linux-x86_64
-          path: app/native/yogurt-mcp-relay/target/release/yogurt-mcp
+          path: app/native/yogurt-mcp-relay/target/release/be-mo-mcp
 
   windows:
     runs-on: windows-latest
@@ -60,11 +60,11 @@ jobs:
       - run: cargo build --release --locked
       - name: No C runtime to install
         run: |
-          $s = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("target/release/yogurt-mcp.exe"))
-          if ($s -match 'VCRUNTIME140') { throw 'yogurt-mcp.exe needs the Visual C++ runtime' }
+          $s = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("target/release/be-mo-mcp.exe"))
+          if ($s -match 'VCRUNTIME140') { throw 'be-mo-mcp.exe needs the Visual C++ runtime' }
       - name: Smoke test
-        run: node smoke/smoke.mjs target/release/yogurt-mcp.exe
+        run: node smoke/smoke.mjs target/release/be-mo-mcp.exe
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: yogurt-mcp-windows-x64
-          path: app/native/yogurt-mcp-relay/target/release/yogurt-mcp.exe
+          path: app/native/yogurt-mcp-relay/target/release/be-mo-mcp.exe

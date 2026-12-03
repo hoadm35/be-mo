@@ -56,7 +56,7 @@ fn pipe_name(file: &str) -> Option<&str> {
 
 /// What starts Bé Mõ: the program Bé Mõ recorded in mcp-launch when it last opened (the installed Bé Mõ.exe,
 /// or the AppImage, which may have moved since). Windows without one: Bé Mõ.exe next to the resources folder
-/// this helper is in (Bé Mõ\resources\bin\yogurt-mcp.exe).
+/// this helper is in (Bé Mõ\resources\bin\be-mo-mcp.exe).
 fn launch_target(windows: bool, recorded: Option<String>, exe: Option<PathBuf>) -> Option<PathBuf> {
     if let Some(r) = recorded.as_deref().map(str::trim).filter(|r| !r.is_empty()) {
         return Some(PathBuf::from(r));
@@ -382,7 +382,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn windows_falls_back_to_the_install_folder() {
-        let exe = PathBuf::from(r"C:\Users\sam\AppData\Local\Programs\Bé Mõ\resources\bin\yogurt-mcp.exe");
+        let exe = PathBuf::from(r"C:\Users\sam\AppData\Local\Programs\Bé Mõ\resources\bin\be-mo-mcp.exe");
         assert_eq!(launch_target(true, None, Some(exe)), Some(PathBuf::from(r"C:\Users\sam\AppData\Local\Programs\Bé Mõ\Bé Mõ.exe")));
         assert_eq!(launch_target(true, None, Some(PathBuf::from(r"C:\tools\yogurt-mcp.exe"))), None);
     }
