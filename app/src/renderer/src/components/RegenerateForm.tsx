@@ -1,9 +1,11 @@
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useState, type ReactNode } from 'react'
 import { X } from './Icons'
 import { REWRITE_NOTE_MAX } from '../../../shared/rewriteNote'
 import { t } from '../../../shared/i18n'
 
-export function RegenerateForm({ active, edited, disabled, hasSummary, onClose, onSubmit }: {
+export function RegenerateForm({ active, edited, disabled, hasSummary, onClose, onSubmit, picker }: {
+  /** which AI writes it (the note's picker); the dialog's own button writes with the one picked */
+  picker?: ReactNode
   hasSummary: boolean; active: boolean; edited: boolean; disabled: boolean; onClose: () => void; onSubmit: (note: string) => void
 }) {
   const [note, setNote] = useState('')
@@ -13,6 +15,7 @@ export function RegenerateForm({ active, edited, disabled, hasSummary, onClose, 
     <div className="summary-regenerate-heading"><span>{action}</span>
       <button type="button" className="ghost-btn workspace-icon" aria-label={t('Close')} onClick={onClose}><X size={14} aria-hidden="true" /></button>
     </div>
+    {picker && <div className="mb-3" data-testid="note-regenerate-picker">{picker}</div>}
     <input autoFocus data-testid="note-regenerate-input" className="summary-regenerate-input" aria-label={t('Note for the summary')}
       placeholder={t('Add a note, like shorter or in Spanish')} maxLength={REWRITE_NOTE_MAX} value={note}
       onChange={(e) => setNote(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && e.nativeEvent.isComposing) e.preventDefault() }} />

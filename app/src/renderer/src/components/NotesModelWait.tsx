@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import type { SetupState } from '../../../shared/types'
+import type { AiState, SetupState } from '../../../shared/types'
 import { t } from '../../../shared/i18n'
 import { notesPercent } from '../notesSetup'
 
@@ -9,19 +9,24 @@ import { notesPercent } from '../notesSetup'
  */
 export function NotesModelWait({ children, downloading, onDemand }: { children: ReactNode; downloading?: (percent: string) => ReactNode; /** light mode: what to show instead while the notes model has not been downloaded */ onDemand?: (bytes?: number) => ReactNode }) {
   const [setup, setSetup] = useState<SetupState>()
+  const [ai, setAi] = useState<AiState>()
   const [retrying, setRetrying] = useState(false)
   const [retryFailed, setRetryFailed] = useState(false)
   useEffect(() => {
     const off = window.yogurt.setup.onState((s) => { setSetup(s); if (!s.notesError) setRetryFailed(false) })
     void window.yogurt.setup.state().then((s) => setSetup((current) => current ?? s))
-    return off
+    const offAi = window.yogurt.ai.onState(setAi)
+    void window.yogurt.ai.state().then((s) => setAi((current) => current ?? s))
+    return () => { off(); offAi() }
   }, [])
   const retry = async () => {
     setRetrying(true); setRetryFailed(false)
     try { await window.yogurt.setup.retry() } catch { setRetryFailed(true) }
     finally { setRetrying(false) }
   }
-  if (onDemand && setup?.notesOnDemand) return onDemand(setup.notesTotalBytes)
+  // a cloud AI chosen needs no model on this computer: the notes simply wait their turn to be written
+  if (onDemand && setup?.notesOnDemand && ai?.chosen === 'local') return onDemand(setup.notesTotalBytes)
+  if (ai && ai.chosen !== 'local') return children
   if (!setup?.notesError) {
     if (downloading && setup && (setup.notesFraction !== undefined || setup.notesDownloading)) return downloading(notesPercent(setup.notesFraction ?? 0))
     return children

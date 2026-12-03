@@ -1172,7 +1172,7 @@ app.whenReady().then(() => {
     setSummaryTiming: v => preferences.setSummaryTiming(v),
   }
   const importer = meetingImporter({ store, me, app: meetingActions }, () => undefined, () => {})
-  const aiProvider = createAiProvider({ file: settingsFile, seal: sealSecret, open: openSecret, changed: () => win?.webContents.send('ai:on-state', aiProvider.state()) })
+  const aiProvider = createAiProvider({ file: settingsFile, seal: sealSecret, open: openSecret, changed: () => { win?.webContents.send('ai:on-state', aiProvider.state()); queue.modelArrived() } })
   hookAiProvider({ window: () => win, service: aiProvider })
   hookCaptionImport({ window: () => win, save: a => importer.one(a) as { id: string } })
   hookGranola({

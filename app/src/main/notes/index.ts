@@ -56,7 +56,7 @@ export function hookNotes(p: {
   const stopped = new Set<string>()
   const stopping = new Map<string, Promise<void>>()
   const resuming = new Map<string, object>()
-  const live = new Map<string, { status: NoteStatus; draft: string; part?: { part: number; of: number }; step?: 'loading' }>()
+  const live = new Map<string, { status: NoteStatus; draft: string; part?: { part: number; of: number }; step?: 'loading'; error?: string }>()
   /** a rewrite for new people, waiting for the changes to settle */
   const rewriteTimers = new Map<string, NodeJS.Timeout>()
   const rewriting = new Set<string>()
@@ -87,7 +87,7 @@ export function hookNotes(p: {
     const saves = saved && Object.fromEntries(Object.entries(saved).map(([side, edit]) => [side, { revision: edit.revision, status: edit.status, ...(edit.reason ? { reason: edit.reason } : {}) }]))
     const writer = p.store.writtenBy(id)
     const membership = n.enhanced != null && !rewriteTimers.has(id) && !rewriting.has(id) ? changedMembership(id) : null
-    return { meetingId: id, mine: n.mine, enhanced: n.enhanced, edited: n.edited, status: l?.status ?? (n.enhanced != null ? 'done' : 'idle'), draft: l?.draft ?? '', ...(n.enhanced != null && writer.by ? { writtenBy: writer.by, ...(writer.at != null ? { writtenAt: writer.at } : {}) } : {}), peopleChanged: membership != null && !p.store.attendeeNoticeDismissed(id, membership), ...(l?.part ? { part: l.part } : {}), ...(l?.step ? { step: l.step } : {}), ...(saves ? { saves } : {}) }
+    return { meetingId: id, mine: n.mine, enhanced: n.enhanced, edited: n.edited, status: l?.status ?? (n.enhanced != null ? 'done' : 'idle'), draft: l?.draft ?? '', ...(n.enhanced != null && writer.by ? { writtenBy: writer.by, ...(writer.at != null ? { writtenAt: writer.at } : {}) } : {}), peopleChanged: membership != null && !p.store.attendeeNoticeDismissed(id, membership), ...(l?.part ? { part: l.part } : {}), ...(l?.step ? { step: l.step } : {}), ...(l?.status === 'failed' && l.error ? { error: l.error } : {}), ...(saves ? { saves } : {}) }
   }
   const set = (id: string, status: NoteStatus, draft = '', part?: { part: number; of: number }, step?: 'loading') => { live.set(id, { status, draft, part, step }); p.send(view(id)) }
 
@@ -190,7 +190,8 @@ export function hookNotes(p: {
       // stopped for a recording: it runs again after
       if (signal.aborted) { if (!stopped.has(id)) set(id, 'waiting'); throw e }
       console.error('writing the notes failed', id, e)
-      set(id, 'failed')
+      // the reason is shown with the failure (a cloud AI's "invalid key", no network): never answered by the local model instead
+      live.set(id, { status: 'failed', draft: '', error: String(e instanceof Error ? e.message : e).slice(0, 300) }); p.send(view(id))
       throw e
     } finally { if (writingPeople.get(id) === used) writingPeople.delete(id) }
   }

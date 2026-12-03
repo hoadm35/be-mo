@@ -1,3 +1,5 @@
+import { AiPickerHost } from '../components/AiPickerHost'
+import { words as aiWords } from '../components/aiPickerModel'
 import { ModelsSettings } from '../components/ModelsSettings'
 import type { SettingsSection } from '../../../shared/routes'
 import { TRASH_DAYS } from '../../../shared/trash'
@@ -369,6 +371,7 @@ export function Settings({ revision = 0, indexing = false, focus, shortcuts }: {
         </>)}
         {page('connections', () => <>
           {window.yogurt.capabilities.calendar && <CalendarSettings connect={focus === 'calendar'} access={perms?.calendar} onAccessChanged={reload} />}
+          <SummaryAi />
           <AiApps />
 
           {onMac() && <PhoneSettings />}
@@ -639,6 +642,18 @@ function AutoExport() {
         </p>
       </div>}
     </div></LoadingContent>
+  )
+}
+
+/** Which AI writes the summaries: the model on this computer, or Claude / ChatGPT / Gemini with the person's own key */
+function SummaryAi() {
+  return (
+    <>
+      <h2 className="settings-section-heading">{aiWords().title}</h2>
+      <div data-testid="summary-ai" className="settings-group"><div className="settings-row"><div className="settings-row-copy w-full">
+        <AiPickerHost mode="settings" heading={false} />
+      </div></div></div>
+    </>
   )
 }
 

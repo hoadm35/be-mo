@@ -19,7 +19,7 @@ import { t } from '../../../shared/i18n'
 import { osWords } from '../keys'
 import { Modal, ModalClose } from '../components/Modal'
 import { NotesModelWait } from '../components/NotesModelWait'
-import { LightSummaryCard } from '../components/LightSummaryCard'
+import { AiPickerHost } from '../components/AiPickerHost'
 import { SummaryWaiting } from '../components/SummaryWaiting'
 import { Editor } from '../components/Editor'
 import { mergeNoteView } from '../noteMerge'
@@ -400,7 +400,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
       </Modal>}
       <div data-testid="note-topbar" className="note-topbar no-drag fixed end-4 top-[10px] z-[60]">
           <NoteMenu key={id} onResume={resumable && !recent ? () => void resumeRecording() : undefined} resumeDisabled={starting || summaryPending}
-            transcription={{reason:transcriptReason,run:()=>void runTranscript(true)}} generation={generation} hasSummary={hasSummary} edited={notes.edited || editedHere} rewriteOpen={rewriteOpen} setRewriteOpen={setRewriteOpen}
+            transcription={{reason:transcriptReason,run:()=>void runTranscript(true)}} generation={generation} hasSummary={hasSummary} edited={notes.edited || editedHere} rewriteOpen={rewriteOpen} setRewriteOpen={setRewriteOpen} picker={<AiPickerHost mode={hasSummary ? 'rewrite' : 'settings'} meetingId={id} notes={notes} />}
             onWriteAgain={(note) => { if (!generation || generation.reason) return; pickPrimary('notes'); pick('enhanced'); void writeAgain(note) }} recording={recording} savePending={m.stopSavePending} trashed={trashed} onRename={() => setRenaming(true)} onDelete={() => { void saveAll().then((saved) => { if (!saved) return; if (trashed) setDeleting(true); else void moveToTrash(id, `/note/${id}`) }) }}
             folders={(close) => <FolderPicker testId="note-menu-folders" meetingId={id} onNew={() => { close(); setNamingFolder(true) }} />} />
       </div>
@@ -487,7 +487,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
                   focus={primary === 'notes' && at?.ms === null ? at : undefined} testId="note-mine" label={t('My notes')} className="min-h-[40vh]" markdown={notes.mine} placeholder={t('You can add notes here to guide the summary.')}
                   onChange={(md) => { typing.current = true; const next = { ...current.current!, mine: md }; current.current = next; setNotes(next); mineSave.change(md) }}
                   onBlur={() => { typing.current = false; mineSave.flush() }}
-                /> : manualSummary && notes.status === 'idle' ? <ManualSummary disabled={!generation || !!generation.reason} onGenerate={requestRewrite} /> : <Enhanced key={id} meetingId={id} presentation={summaryState} focus={primary === 'notes' && at?.ms === null ? at : undefined} notes={notes} disabled={starting} onChange={(md) => { setEditedHere(true); const next = { ...current.current!, enhanced: md }; current.current = next; setNotes(next); enhancedSave.change(md) }} onBlur={enhancedSave.flush} onRetry={requestRewrite} />}
+                /> : manualSummary && notes.status === 'idle' ? <ManualSummary meetingId={id} disabled={!generation || !!generation.reason} onGenerate={requestRewrite} /> : <Enhanced key={id} meetingId={id} presentation={summaryState} focus={primary === 'notes' && at?.ms === null ? at : undefined} notes={notes} disabled={starting} onChange={(md) => { setEditedHere(true); const next = { ...current.current!, enhanced: md }; current.current = next; setNotes(next); enhancedSave.change(md) }} onBlur={enhancedSave.flush} onRetry={requestRewrite} />}
           </NoteReadingPane>
           {(primary === 'transcript' || transcriptVisited) && <section hidden={primary !== 'transcript'} id="note-transcript-panel" role="tabpanel" aria-labelledby="note-transcript-tab" className="note-content note-transcript-pane">
             <Transcript notice={recording && waitingForTranscript ? { kind: m.transcriptionState === 'manual' ? 'manual-call' : 'after-call' } :
@@ -586,13 +586,15 @@ function Title({ id, title, editing, onEdit }: { id: string; title: string; edit
 }
 
 /** The enhanced side: waiting, the draft as it is written, the saved notes (editable), or what went wrong */
-export function ManualSummary({ disabled, onGenerate }: { disabled: boolean; onGenerate: () => void }) {
+export function ManualSummary({ meetingId, disabled, onGenerate }: { meetingId?: string; disabled: boolean; onGenerate: () => void }) {
   return <div className="note-empty empty-state" data-testid="summary-manual">
     <div className="empty-state-content">
       <div className="empty-tile"><FileText size={28} aria-hidden="true" /></div>
       <div className="transcript-empty-notice">
         <p>{t('You can generate a summary when you are ready.')}</p>
-        <button type="button" className="workspace-button primary" disabled={disabled} onClick={onGenerate}>{t('Generate summary')}</button>
+        {/* the AI that writes it is picked here (the model on this computer, or Claude, ChatGPT, Gemini with the person's own key); the plain button stands in until the choices have loaded */}
+        <AiPickerHost mode="write" meetingId={meetingId} onWrite={() => { if (!disabled) onGenerate() }}
+          fallback={<button type="button" className="workspace-button primary" disabled={disabled} onClick={onGenerate}>{t('Generate summary')}</button>} />
       </div>
     </div>
   </div>
@@ -616,7 +618,7 @@ function Enhanced({ meetingId, notes, presentation, disabled, onChange, onBlur, 
   if (presentation === 'failed') {
     return (
       <InlineError testId="note-enhanced-failed">
-        <span>{t("Bé Mõ couldn't generate this summary.")}</span>
+        <span>{t("Bé Mõ couldn't generate this summary.")}{notes.error && <span data-testid="note-error-detail" className="block text-[13px] text-muted">{notes.error}</span>}</span>
         <button onClick={onRetry} className="workspace-button">{t('Try again')}</button>
       </InlineError>
     )
@@ -628,7 +630,7 @@ function Enhanced({ meetingId, notes, presentation, disabled, onChange, onBlur, 
   if (presentation === 'empty') return <p data-testid="note-enhanced-empty" className="text-[15px] text-muted">{t('There is no transcript or typed note to summarize.')}</p>
   if (presentation === 'waiting') {
     return (
-      <NotesModelWait onDemand={(bytes) => <LightSummaryCard meetingId={meetingId} bytes={bytes} />} downloading={(percent) => (
+      <NotesModelWait onDemand={() => <AiPickerHost mode="write" meetingId={meetingId} />} downloading={(percent) => (
         <p data-testid="note-enhanced-model-download" role="status" className="text-[15px] text-muted">{t("Your summary is waiting for Bé Mõ's AI to download.")} {percent && <span className="whitespace-nowrap">{percent}</span>}</p>
       )}>
         <SummaryWaiting part={status === 'writing' ? notes.part : undefined} />
@@ -638,7 +640,7 @@ function Enhanced({ meetingId, notes, presentation, disabled, onChange, onBlur, 
   return (
     <div data-testid="note-enhanced" data-status={status} className={presentation === 'streaming' ? 'streaming' : ''}>
       {status === 'failed' && <InlineError testId="note-enhanced-rewrite-failed" className="mb-6">
-        <span>{t("Bé Mõ couldn't regenerate the summary, so your previous version is still shown.")}</span>
+        <span>{t("Bé Mõ couldn't regenerate the summary, so your previous version is still shown.")}{notes.error && <span data-testid="note-error-detail" className="block text-[13px] text-muted">{notes.error}</span>}</span>
         <button onClick={onRetry} className="workspace-button">{t('Try again')}</button>
       </InlineError>}
       {rewriting && <SummaryWaiting outline={false} part={status === 'writing' ? notes.part : undefined} />}

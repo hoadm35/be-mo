@@ -19,6 +19,8 @@ export type AiPickerProps = {
   onDownloadLocal(): void
   onRemoveLocal(): Promise<'ok' | 'busy'> | void
   onSetAuto(on: boolean): void
+  /** the title line; the Settings section has its own heading */
+  heading?: boolean
   /** tests: start with this provider's key form open */
   open?: AiProvider
 }
@@ -55,7 +57,7 @@ export function AiPicker(p: AiPickerProps) {
 
   return (
     <div data-testid="ai-picker" className="flex flex-col items-stretch gap-2 text-[14px] text-muted">
-      <p className="font-medium text-ink">{w.title}</p>
+      {p.heading !== false && <p className="font-medium text-ink">{w.title}</p>}
       {p.mode === 'rewrite' && <p data-testid="ai-previous" className="text-[13px]">{previousLine(p.previous?.writtenBy, p.previous?.writtenAt, p.previous?.edited)}</p>}
 
       <div className={row} data-testid="ai-row-local">
