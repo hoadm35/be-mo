@@ -1,3 +1,4 @@
+import { SummaryInstruction } from '../components/SummaryInstruction'
 import { TOUR_EVENT, tourWords } from '../components/tourModel'
 import { HardwareCard } from '../components/HardwareCard'
 import { AiPickerHost } from '../components/AiPickerHost'
@@ -656,6 +657,7 @@ function SummaryAi() {
         <HardwareCard />
         <button type="button" data-testid="tour-replay" className="workspace-button self-start" onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))}>{tourWords().replay}</button>
         <AiPickerHost mode="settings" heading={false} />
+        <SummaryInstruction />
       </div></div></div>
     </>
   )

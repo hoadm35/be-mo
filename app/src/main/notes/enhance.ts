@@ -1,3 +1,4 @@
+import { instructionLines } from './userInstruction'
 import { AUDIO_SPEAKER } from '../../shared/audioUpload'
 import { inRoom, micVoice } from '../../shared/micVoice'
 import { REWRITE_NOTE_MAX } from '../../shared/rewriteNote'
@@ -70,6 +71,8 @@ type PromptInput = {
   spelling?: string
   /** everyone was heard on the one mic (a meeting in a room): every line says "You" whoever spoke */
   oneMic?: boolean
+  /** the person's own instruction for how notes are written (userInstruction.ts), put after the defaults */
+  userInstruction?: string
   /** a room whose voices were told apart: every line is a "Speaker", none says "You" (worked out from the transcript when left out) */
   noYou?: boolean
   /** 'vi': write the notes as Vietnamese minutes in four fixed sections (minutes.ts) instead of topics + Next steps */
@@ -158,6 +161,7 @@ export function enhancePrompt(i: PromptInput): string {
     '## Next steps',
     '- **<Name>:** <task>, by <when>',
     ]),
+    ...instructionLines(i.userInstruction),
     ...rewriteInstruction(i.note),
   ].join('\n')
 }
@@ -327,6 +331,8 @@ const nextStepsPrompt = (language: string, noYou = false) =>
 export type EnhanceInput = {
   signal?: AbortSignal
   meeting: { title: string; attendees: Person[] }; mine: string; segments: Segment[]; language: string | null; note?: string
+  /** the global and this meeting's own instruction, already combined (userInstruction.ts) */
+  userInstruction?: string
   /** a locale from Settings; a rewrite note may override it */
   summaryLanguage?: string
   /** the person who recorded it */
@@ -398,7 +404,7 @@ export async function enhance(input: EnhanceInput, llm: Llm, onToken: (text: str
   let first = Infinity, last = -Infinity
   for (const s of input.segments) { first = Math.min(first, s.startMs); last = Math.max(last, s.endMs) }
   const minutes = input.segments.length ? (last - first) / 60_000 : undefined
-  const base = { note: input.note, title: input.meeting.title, attendees: input.meeting.attendees, mine: input.mine, language, summaryLanguage, minutes, me: input.me, spelling: input.words && spellingLine(input.words), oneMic: oneMic(input.segments), minutesTemplate: /^(vi($|[-_])|vietnam)/i.test(input.summaryLanguage || input.language || '') ? 'vi' as const : undefined }
+  const base = { note: input.note, userInstruction: input.userInstruction, title: input.meeting.title, attendees: input.meeting.attendees, mine: input.mine, language, summaryLanguage, minutes, me: input.me, spelling: input.words && spellingLine(input.words), oneMic: oneMic(input.segments), minutesTemplate: /^(vi($|[-_])|vietnam)/i.test(input.summaryLanguage || input.language || '') ? 'vi' as const : undefined }
   const segments = input.words ? input.segments.map((x) => ({ ...x, text: respell(x.text, input.words!) })) : input.segments
   let transcript = transcriptText(segments)
   // worked out here, from the lines themselves: once a long meeting is notes on its parts there are none to tell by
@@ -450,7 +456,7 @@ export async function enhance(input: EnhanceInput, llm: Llm, onToken: (text: str
       held += t
       if (held.trimStart().startsWith('#')) { showing = true; onToken(`\n${held.trimStart()}`) }
     }
-    const more = tidyNotes(await llm.chat([nextStepsPrompt(summaryLanguage ? 'the same language as the notes; write the bullets in that language too' : language, noYou), ...rewriteInstruction(input.note), ...(input.note?.trim() ? ['If that instruction excludes next steps, answer only NONE.'] : [])].join('\n'), show, { maxTokens: 400, before: [prompt, md] }))
+    const more = tidyNotes(await llm.chat([nextStepsPrompt(summaryLanguage ? 'the same language as the notes; write the bullets in that language too' : language, noYou), ...instructionLines(input.userInstruction), ...rewriteInstruction(input.note), ...(input.note?.trim() ? ['If that instruction excludes next steps, answer only NONE.'] : [])].join('\n'), show, { maxTokens: 400, before: [prompt, md] }))
     input.signal?.throwIfAborted()
     // only a real next-steps list is kept; anything else it said is dropped
     if (OWNER.test(more)) md = `${md}\n${more}`

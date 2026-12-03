@@ -258,6 +258,12 @@ export type YogurtApi = {
     /** the file just exported, in Finder */
     show(): void
   }
+  /** the person's own instruction for how summaries are written: one for all, one per meeting (main/notes/userInstruction.ts) */
+  instructions: {
+    get(meetingId?: string): Promise<{ global: string; meeting: string }>
+    setGlobal(text: string): Promise<void>
+    setMeeting(meetingId: string, text: string): Promise<void>
+  }
   /** Settings > AI: this computer against the notes model (main/hardwareReport.ts), and the graphics switch */
   hardware: {
     report(): Promise<HardwareInfo>
