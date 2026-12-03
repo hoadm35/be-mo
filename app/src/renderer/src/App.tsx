@@ -1,3 +1,4 @@
+import { Tour } from './components/Tour'
 import { ReadError } from './components/InlineError'
 import { LoadingContent } from './components/LoadingContent'
 import { MeetingListLoading } from './screens/Home'
@@ -248,6 +249,7 @@ export function App() {
       {inWorkspace && searching && <Search inSettings={settings} folder={folder} folders={folders} onOpen={open} onNavigate={go} onShortcuts={openShortcuts} onSettingsChange={() => setSettingsRevision((v) => v + 1)} onClose={() => setSearching(false)} sidebarCollapsed={sidebarCollapsed} onToggleSidebar={settings ? undefined : toggleSidebar} />}
       {inWorkspace && shortcuts && <Shortcuts onClose={() => setShortcuts(false)} />}
       {inWorkspace && <TrashToast go={go} />}
+      {inWorkspace && <Tour />}
     </div>
   </AskRecordingWait>
 }
