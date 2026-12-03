@@ -12,6 +12,8 @@ LOCAL=0
 if [ "$ID" = 'BeMo Local' ]; then
   [ "${YOGURT_NOTARIZE:-0}" = 0 ] || { echo 'BeMo Local requires YOGURT_NOTARIZE=0' >&2; exit 1; }
   export YOGURT_NOTARIZE=0
+  # scripts/sign.cjs reads it: a local build is signed without Apple's timestamp server (no network needed)
+  export YOGURT_SIGN_ID="$ID"
   LOCAL=1
 fi
 cd "$(dirname "$0")/.."
