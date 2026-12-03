@@ -189,6 +189,10 @@ export type YogurtApi = {
     copy(meetingId: string, what: 'notes' | 'transcript', side: 'mine' | 'enhanced'): Promise<'copied' | 'nothing' | 'failed'>
     /** asks where to save a Markdown file, then writes it */
     save(meetingId: string, side: 'mine' | 'enhanced'): Promise<'saved' | 'cancelled' | 'failed'>
+    /** the transcript as a WebVTT file, for other tools */
+    saveVtt(meetingId: string): Promise<'saved' | 'cancelled' | 'nothing' | 'failed'>
+    /** the recording files copied into a folder the person picks */
+    saveAudio(meetingId: string): Promise<'saved' | 'cancelled' | 'nothing' | 'failed'>
   }
   /** every meeting in one file and back (Settings): import adds the ones that are not here, never changes one that is */
   /** AI apps on this Mac reading meetings through MCP (Settings) */

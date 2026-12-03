@@ -170,6 +170,8 @@ const api: YogurtApi = {
     appLink: (x, y) => ipcRenderer.invoke('share:app-link', x, y),
     copy: (id, what, side) => ipcRenderer.invoke('share:copy', id, what, side),
     save: (id, side) => ipcRenderer.invoke('share:save', id, side),
+    saveVtt: (id) => ipcRenderer.invoke('share:save-vtt', id),
+    saveAudio: (id) => ipcRenderer.invoke('share:save-audio', id),
   },
   audioUpload,
   instructions: {

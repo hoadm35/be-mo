@@ -2,7 +2,7 @@ import { usePopoverPresence } from '../motion'
 import { retryToast, toasts } from './TrashToast'
 import { Copy, Check, CircleAlert, FileDown, ShareTray } from './Icons'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { t } from '../../../shared/i18n'
+import { language, t } from '../../../shared/i18n'
 import { command, onMac } from '../keys'
 import { flushOpenNotes } from '../noteAutosave'
 import { shareTarget } from '../../../shared/exportNotes'
@@ -62,6 +62,15 @@ export function ShareMenu({ id, shown, status, hasEnhanced, beforeUse }: { id: s
       else if (r === 'failed') failed(t("Couldn't save the file"))
     } catch { failed(t("Couldn't save the file")) }
     finally { exporting.current = false }
+  }
+  const exportWords = language() === 'en'
+    ? { vtt: 'Save transcript (.vtt)…', audio: 'Save audio…', ok: 'Saved', none: 'Nothing to save', fail: "Couldn't save the file" }
+    : { vtt: 'Lưu bản chép lời (.vtt)…', audio: 'Lưu âm thanh…', ok: 'Đã lưu', none: 'Chưa có gì để lưu (âm thanh có thể đã bị xoá)', fail: 'Không lưu được' }
+  const saveOther = async (what: 'vtt' | 'audio') => {
+    try {
+      const r = await (what === 'vtt' ? window.yogurt.share.saveVtt(id) : window.yogurt.share.saveAudio(id))
+      if (r === 'saved') say(exportWords.ok, 'saved'); else if (r === 'nothing') say(exportWords.none, 'notice'); else if (r === 'failed') say(exportWords.fail, 'error')
+    } catch { say(exportWords.fail, 'error') }
   }
   const run = (fn: () => void) => { setOpen(false); button.current?.focus(); fn() }
 
@@ -128,6 +137,12 @@ export function ShareMenu({ id, shown, status, hasEnhanced, beforeUse }: { id: s
           <div role="separator" className="meeting-menu-divider" />
           <button ref={(el) => { items.current[3] = el }} role="menuitem" data-testid="share-export" onClick={() => run(() => void save())} className={row}>
             <FileDown size={15} aria-hidden="true" className="text-muted" />{t('Save Markdown…')}
+          </button>
+          <button ref={(el) => { items.current[4] = el }} role="menuitem" data-testid="share-export-vtt" onClick={() => run(() => void saveOther('vtt'))} className={row}>
+            <FileDown size={15} aria-hidden="true" className="text-muted" />{exportWords.vtt}
+          </button>
+          <button ref={(el) => { items.current[5] = el }} role="menuitem" data-testid="share-export-audio" onClick={() => run(() => void saveOther('audio'))} className={row}>
+            <FileDown size={15} aria-hidden="true" className="text-muted" />{exportWords.audio}
           </button>
         </div>
       )}

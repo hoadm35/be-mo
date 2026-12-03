@@ -10,6 +10,8 @@ export type WatchDeps = {
   bindApp(id: string, app: string): Meeting | undefined
   /** offer to take notes */
   offer(p: Prompt): void
+  /** true: the card is never taken down by the app, only by the person (a call's end or a blip off the mic does not close it) */
+  keepOffer?(): boolean
   /** the first run is set up (onboarding done): until then no call is offered, the mic and models may not be ready */
   ready?(): boolean
   /** ask whether to stop */
@@ -148,7 +150,7 @@ export class Watcher {
     if (p && before && this.shown !== p.key && !(p.event && p.key !== before.key && p.event.start > before.at)) p = null
     if (!p) {
       // a card stays up through a blip; it goes when its call is over
-      if (this.shown && !(this.shownApp && this.calls.has(this.shownApp))) { this.shown = null; this.shownApp = null; this.d.hide() }
+      if (this.shown && !(this.d.keepOffer?.() && this.shown !== 'stop') && !(this.shownApp && this.calls.has(this.shownApp))) { this.shown = null; this.shownApp = null; this.d.hide() }
       return
     }
     if (this.shown === p.key) return

@@ -114,6 +114,15 @@ describe('start cards', () => {
     await x.tick()
     expect(log).toEqual(['offer:app:us.zoom.xos'])
   })
+  it('keepOffer: the card stays after the call stops, until the person closes it', async () => {
+    const x = new Watcher({ read: async () => reading, now: () => clock, active: () => active, bindApp: (_id, app) => (active = { ...active!, app }),
+      offer: (p) => log.push('offer:' + p.key), askStop: () => log.push('stop'), hide: () => log.push('hide'), keepOffer: () => true })
+    reading = { micApps: [zoom], events: [] }
+    await x.tick()
+    reading = { micApps: [], events: [] }
+    await x.tick(); clock += 5 * MIN; await x.tick()
+    expect(log).toEqual(['offer:app:us.zoom.xos'])
+  })
   it('offers once per meeting, not on every tick', async () => {
     reading = { micApps: [zoom], events: [ev()] }
     await w.tick(); await w.tick(); await w.tick()

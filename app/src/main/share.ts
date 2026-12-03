@@ -1,6 +1,7 @@
 import { app, clipboard, ClipboardItem, dialog, ipcMain, ShareMenu, type BrowserWindow } from 'electron'
-import { mkdtemp, rename, rm, writeFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { copyFile, mkdtemp, rename, rm, writeFile } from 'node:fs/promises'
+import { basename, dirname, extname, join } from 'node:path'
+import { toVtt } from '../shared/exportVtt'
 import { fileNameFor, toClipboard, toMarkdownFile, transcriptClipboard } from '../shared/exportNotes'
 import type { Store } from './store'
 import { isFake } from './paths'
@@ -17,7 +18,11 @@ function notesOf(store: Pick<Store, 'notes'>, id: string, side: unknown) {
  * Copy and export. The window only says which meeting and which side; the text is built here from what is saved,
  * and the file goes where the save dialog says, never to a path the window made up.
  */
-export function hookShare(d: { store: Pick<Store, 'meeting' | 'notes' | 'segments'>; window: () => BrowserWindow | undefined; includeRecordingCredit: () => boolean }) {
+export function hookShare(d: { store: Pick<Store, 'meeting' | 'notes' | 'segments'>; window: () => BrowserWindow | undefined; includeRecordingCredit: () => boolean
+  /** the person's name, for the lines they said */
+  me?: () => string
+  /** the meeting's recording files, one per side; none when it was not kept */
+  audioFiles?: (id: string) => Promise<{ track: 'me' | 'them'; path: string }[]> }) {
   ipcMain.handle('share:app-link', (event, x: unknown, y: unknown) => {
     const win = d.window()
     if (process.platform !== 'darwin' || !win || win.isDestroyed() || win.webContents !== event.sender || event.senderFrame !== event.sender.mainFrame) return false
@@ -72,5 +77,46 @@ export function hookShare(d: { store: Pick<Store, 'meeting' | 'notes' | 'segment
     } finally {
       if (staging) await rm(staging, { recursive: true, force: true }).catch((err) => console.warn('export cleanup failed', err))
     }
+  })
+  // the transcript as .vtt, for other tools to read (analysis, subtitles); only what is saved, to a path the save dialog gives
+  ipcMain.handle('share:save-vtt', async (_e, id: unknown): Promise<'saved' | 'cancelled' | 'nothing' | 'failed'> => {
+    const m = typeof id === 'string' ? d.store.meeting(id) : undefined
+    if (!m) return 'failed'
+    const segments = d.store.segments(m.id)
+    if (!segments.some((s) => !s.hidden && s.text.trim())) return 'nothing'
+    let path: string | undefined = isFake() ? process.env.YOGURT_EXPORT_PATH : undefined
+    if (!path) {
+      const opts = { title: 'Lưu bản chép lời (.vtt)', defaultPath: join(app.getPath('documents'), fileNameFor(m.title, m.startedAt).replace(/\.md$/, '.vtt')), filters: [{ name: 'WebVTT', extensions: ['vtt'] }] }
+      const win = d.window()
+      const r = win ? await dialog.showSaveDialog(win, opts) : await dialog.showSaveDialog(opts)
+      if (r.canceled || !r.filePath) return 'cancelled'
+      path = r.filePath
+    }
+    try {
+      const tmp = path + '.tmp'
+      await writeFile(tmp, toVtt(segments, d.me?.() ?? ''), 'utf8')
+      await rename(tmp, path)
+      return 'saved'
+    } catch (err) { console.error('vtt export failed', err); return 'failed' }
+  })
+  // the recording files (one per side) copied into a folder the person picks
+  ipcMain.handle('share:save-audio', async (_e, id: unknown): Promise<'saved' | 'cancelled' | 'nothing' | 'failed'> => {
+    const m = typeof id === 'string' ? d.store.meeting(id) : undefined
+    if (!m || m.state === 'recording') return 'failed'
+    const files = (await d.audioFiles?.(m.id).catch(() => [])) ?? []
+    if (!files.length) return 'nothing'
+    let dir: string | undefined = isFake() ? process.env.YOGURT_EXPORT_PATH : undefined
+    if (!dir) {
+      const opts = { title: 'Chọn thư mục để lưu âm thanh', defaultPath: app.getPath('documents'), properties: ['openDirectory', 'createDirectory'] as ('openDirectory' | 'createDirectory')[] }
+      const win = d.window()
+      const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts)
+      if (r.canceled || !r.filePaths[0]) return 'cancelled'
+      dir = r.filePaths[0]
+    }
+    try {
+      const base = fileNameFor(m.title, m.startedAt).replace(/\.md$/, '')
+      for (const f of files) await copyFile(f.path, join(dir, `${base} - ${f.track === 'me' ? 'mic' : 'them'}${extname(basename(f.path))}`))
+      return 'saved'
+    } catch (err) { console.error('audio export failed', err); return 'failed' }
   })
 }
