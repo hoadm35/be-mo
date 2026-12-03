@@ -86,6 +86,9 @@ const CREDITS = [
   // Vietnamese: the channel pitch at the end of a video ("Hãy subscribe cho kênh … để không bỏ lỡ những video hấp dẫn")
   /^(?:hãy\s+)?(?:subscribe|đăng ký|đăng kí)\s+(?:cho\s+)?kênh(?!\p{L})/iu,
   /^đăng ký kênh để/iu,
+  // channel names whisper reads back on silence or noise (it learned them from video subtitles)
+  /^(?:subscribe\s+(?:cho\s+)?kênh\s+)?la\s*la\s*school(?!\p{L})/iu,
+  /^(?:subscribe\s+(?:cho\s+)?kênh\s+)?ghiền\s+mì\s+gõ(?!\p{L})/iu,
   // the tail of that pitch when whisper splits it: alone on a line it is never said in a meeting
   /^(?:(?:để\s+)?không bỏ lỡ những\s+)?video hấp dẫn[.!]?$/iu,
 ]

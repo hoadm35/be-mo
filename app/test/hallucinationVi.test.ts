@@ -19,3 +19,10 @@ test('mảnh cuối của câu quảng cáo kênh đứng một mình cũng bị
     expect(isSubtitleCredit(l), l).toBe(true)
   expect(isSubtitleCredit('Mình làm video hấp dẫn hơn cho khách hàng nhé')).toBe(false)
 })
+
+test('tên kênh whisper bịa ra khi gặp im lặng hoặc tạp âm (La La School, Ghiền Mì Gõ) bị bỏ khi đứng đầu dòng', () => {
+  for (const l of ['La La School', 'LA LA SCHOOL', 'lalaschool', 'Ghiền mì gõ', 'Ghiền Mì Gõ.', 'Subscribe cho kênh La La School'])
+    expect(isSubtitleCredit(l), l).toBe(true)
+  for (const l of ['Trường La Mã cổ đại', 'Mình ghiền cà phê', 'Em đi school bus'])
+    expect(isSubtitleCredit(l), l).toBe(false)
+})

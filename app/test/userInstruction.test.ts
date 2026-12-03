@@ -27,3 +27,17 @@ describe('user instructions', () => {
     expect(plain).not.toContain('claim')
   })
 })
+
+import { DEFAULT_MINUTES, minutesPrompt } from '../src/main/notes/minutes'
+describe('minutes template', () => {
+  it('the default shown in Settings is what the prompt uses', () => {
+    expect(minutesPrompt('vi', '')).toBe(DEFAULT_MINUTES)
+    expect(minutesPrompt('vi', '', DEFAULT_MINUTES)).toBe(DEFAULT_MINUTES)
+    expect(minutesPrompt('vi', '', '  ')).toBe(DEFAULT_MINUTES)
+  })
+  it('the person’s own version replaces it, spelling still follows', () => {
+    const p = minutesPrompt('vi', 'Từ: Bé Mõ', 'Chỉ viết 3 gạch đầu dòng.')
+    expect(p).toBe('Chỉ viết 3 gạch đầu dòng.\nTừ: Bé Mõ')
+  })
+  it('other languages keep the English template', () => { expect(minutesPrompt('en', '', 'x')).toBe('') })
+})

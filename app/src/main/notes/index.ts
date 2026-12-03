@@ -42,6 +42,8 @@ export function hookNotes(p: {
   summaryLanguage?: () => string
   /** the person's own instruction for this meeting's summary: the global one and the meeting's, combined */
   instruction?: (meetingId: string) => string
+  /** the person's own minutes template, when they changed it in Settings */
+  minutesTemplate?: () => string | undefined
   onStop: (fn: (m: Meeting) => void) => unknown
   /** a meeting's notes changed: status, draft or saved text */
   send: (v: NoteView) => void
@@ -156,7 +158,7 @@ export function hookNotes(p: {
       // a generic title (or one made from earlier notes) gets one from these notes; theirs or the calendar's never
       const retitle = (x: Meeting) => x.titleSource === 'generic' || x.titleSource === 'auto'
       let askTitle: ((llm: Llm) => Promise<string>) | undefined
-      const md = await enhance({ signal, meeting: m, mine, segments, language, note, userInstruction: p.instruction?.(id), summaryLanguage: p.summaryLanguage?.(), me: p.me?.(), words: meetingWords(m), ...(retitle(m) ? { titleLater: (ask) => { askTitle = ask } } : {}) }, llm, (t) => {
+      const md = await enhance({ signal, meeting: m, mine, segments, language, note, userInstruction: p.instruction?.(id), minutesCustom: p.minutesTemplate?.(), summaryLanguage: p.summaryLanguage?.(), me: p.me?.(), words: meetingWords(m), ...(retitle(m) ? { titleLater: (ask) => { askTitle = ask } } : {}) }, llm, (t) => {
         if (quiet || signal.aborted) return
         draft += t
         if (timer) return

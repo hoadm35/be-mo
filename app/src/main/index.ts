@@ -104,6 +104,7 @@ import { createAiProvider } from './aiProvider'
 import { hookAiProvider } from './aiProviderIpc'
 import { hardwareReport } from './hardwareReport'
 import { combineInstructions, INSTRUCTION_MAX } from './notes/userInstruction'
+import { DEFAULT_MINUTES } from './notes/minutes'
 import { meetingImporter } from './mcp/importMeeting'
 import type { McpApp } from './mcp/server'
 import { hookMcp } from './mcp'
@@ -955,6 +956,7 @@ app.whenReady().then(() => {
     // Windows and Linux: a note waiting while the model loads says so (a Mac shows what it always did)
     showLoading: platform !== 'darwin',
     summaryLanguage: () => summaryLanguageSetting(loadSettings(settingsFile)),
+    minutesTemplate: () => loadSettings(settingsFile).minutesTemplate,
     instruction: (id) => { const s = loadSettings(settingsFile); return combineInstructions(s.summaryInstruction, s.meetingInstructions?.[id]) },
     writer: () => { const c = apiConfig(loadSettings(settingsFile), openSecret); return c ? `${c.provider}:${c.model ?? DEFAULT_API_MODEL[c.provider]}` : `local:${basename(setup.notesPath() ?? '')}` },
     store, queue, model, language: meetingLanguage, onStop: onMeetingStopSaved, named: (id) => callNames.finished(id), earlier: (id) => readAhead.parts(id), me,
@@ -1199,6 +1201,12 @@ app.whenReady().then(() => {
   // the person's own summary instruction: one for all meetings, one per meeting (notes/userInstruction.ts)
   const mainOnly = (e: { sender: unknown }) => { if (!win || e.sender !== win.webContents) throw new Error('Instructions belong to the main window') }
   ipcMain.handle('instructions:get', (e, id) => { mainOnly(e); const s = loadSettings(settingsFile); return { global: s.summaryInstruction ?? '', meeting: typeof id === 'string' ? s.meetingInstructions?.[id] ?? '' : '' } })
+  ipcMain.handle('instructions:get-template', (e) => { mainOnly(e); const own = loadSettings(settingsFile).minutesTemplate; return { text: own ?? DEFAULT_MINUTES, defaultText: DEFAULT_MINUTES, custom: !!own } })
+  ipcMain.handle('instructions:set-template', (e, text) => {
+    mainOnly(e)
+    const v = String(text ?? '').trim().slice(0, 6000)
+    updateSettings(settingsFile, { minutesTemplate: v && v !== DEFAULT_MINUTES.trim() ? v : undefined })
+  })
   ipcMain.handle('instructions:set-global', (e, text) => { mainOnly(e); updateSettings(settingsFile, { summaryInstruction: String(text ?? '').trim().slice(0, INSTRUCTION_MAX) || undefined }) })
   ipcMain.handle('instructions:set-meeting', (e, id, text) => {
     mainOnly(e); if (typeof id !== 'string' || !id) return

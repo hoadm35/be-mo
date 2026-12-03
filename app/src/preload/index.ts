@@ -178,6 +178,8 @@ const api: YogurtApi = {
   audioUpload,
   instructions: {
     get: (id) => ipcRenderer.invoke('instructions:get', id),
+    getTemplate: () => ipcRenderer.invoke('instructions:get-template'),
+    setTemplate: (text) => ipcRenderer.invoke('instructions:set-template', text),
     setGlobal: (text) => ipcRenderer.invoke('instructions:set-global', text),
     setMeeting: (id, text) => ipcRenderer.invoke('instructions:set-meeting', id, text),
   },

@@ -78,6 +78,7 @@ Lệnh build và deploy đầy đủ: xem `CACH-BUILD.md` và [docs/BUILD-INSTAL
 - **Bé Mõ**: Đào Mạnh Hoà, Sun Group BCNTT. Các phần thêm: biên bản họp tiếng Việt, chọn AI qua API key, kiểm tra phần cứng, chỉ dẫn tóm tắt, xuất `.vtt` và âm thanh, đổi tên MCP, sửa lỗi mở app trên macOS.
 - **Yogurt**: © 2026 Frigade, [FrigadeHQ/yogurt](https://github.com/FrigadeHQ/yogurt), giấy phép MIT. Phần lớn mã nguồn nền tảng là của họ.
 - Các thư viện bên thứ ba: xem [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- Nhận diện người nói bằng giọng dùng TitaNet Large (NVIDIA, CC BY 4.0) qua sherpa-onnx và ONNX Runtime.
 
 ## Giấy phép
 

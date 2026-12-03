@@ -72,6 +72,8 @@ export type Settings = { theme?: 'light' | 'dark'; language?: string; /** what t
   notesOnDemand?: boolean
   /** Settings > AI: the person's own instruction for every summary (notes/userInstruction.ts) */
   summaryInstruction?: string
+  /** Settings > AI: the person's own version of the Vietnamese minutes template (left out = the default) */
+  minutesTemplate?: string
   /** the same for one meeting, by id; it wins over the global one */
   meetingInstructions?: Record<string, string>
   /** Settings > AI: 'off' = the notes engine never uses the graphics card; left out = automatic */

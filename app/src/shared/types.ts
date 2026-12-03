@@ -269,6 +269,9 @@ export type YogurtApi = {
   instructions: {
     get(meetingId?: string): Promise<{ global: string; meeting: string }>
     setGlobal(text: string): Promise<void>
+    /** the Vietnamese minutes template: the person's own version, or the default shown for editing */
+    getTemplate(): Promise<{ text: string; defaultText: string; custom: boolean }>
+    setTemplate(text: string): Promise<void>
     setMeeting(meetingId: string, text: string): Promise<void>
   }
   /** Settings > AI: this computer against the notes model (main/hardwareReport.ts), and the graphics switch */

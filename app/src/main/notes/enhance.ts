@@ -73,6 +73,8 @@ type PromptInput = {
   oneMic?: boolean
   /** the person's own instruction for how notes are written (userInstruction.ts), put after the defaults */
   userInstruction?: string
+  /** the person's own minutes template (Settings), instead of the default Vietnamese one */
+  minutesCustom?: string
   /** a room whose voices were told apart: every line is a "Speaker", none says "You" (worked out from the transcript when left out) */
   noYou?: boolean
   /** 'vi': write the notes as Vietnamese minutes in four fixed sections (minutes.ts) instead of topics + Next steps */
@@ -138,7 +140,7 @@ export function enhancePrompt(i: PromptInput): string {
     ...(i.spelling ? [i.spelling] : []),
     '- Markdown only. Start right away with the first "## " topic: no title, no introduction, nothing after the last bullet.',
     '- Notes are about the work: customers, deals and prices, numbers, plans, problems, launches, what each person is working on, what was decided. Leave out what was off topic: small talk, greetings, weekends and trips, hobbies, side projects, jokes, gear, errands and other personal chat, and talk about the call itself. Something personal goes in only if the meeting was about it.',
-    ...(i.minutesTemplate ? [minutesPrompt(i.minutesTemplate, i.spelling ?? '')] : [
+    ...(i.minutesTemplate ? [minutesPrompt(i.minutesTemplate, i.spelling ?? '', i.minutesCustom)] : [
     '- One "## " section per topic, most important first, each named after what it is about in a few specific words (like "Pricing for Acme renewal" or "Desktop app launch", never "Discussion", "Updates" or "Topic 1"). Bring together what was said about one topic at different times. When people took turns giving their own updates, a section per person, like "## Maya\'s updates", works well.',
     '- Under each topic, "- " bullets with real substance: what was said, found, proposed or decided, and why. Keep the concrete details: names of customers and companies, numbers, prices, dates, tools, and who said it when that matters. A bullet is one full point of up to about 20 words, starting with the point (never "The team discussed"). More detail goes in "  - " bullets under it.',
     '- A decision or an open question goes in its topic, said plainly ("Decided: no paid placements for now").',
@@ -333,6 +335,7 @@ export type EnhanceInput = {
   meeting: { title: string; attendees: Person[] }; mine: string; segments: Segment[]; language: string | null; note?: string
   /** the global and this meeting's own instruction, already combined (userInstruction.ts) */
   userInstruction?: string
+  minutesCustom?: string
   /** a locale from Settings; a rewrite note may override it */
   summaryLanguage?: string
   /** the person who recorded it */
@@ -404,7 +407,7 @@ export async function enhance(input: EnhanceInput, llm: Llm, onToken: (text: str
   let first = Infinity, last = -Infinity
   for (const s of input.segments) { first = Math.min(first, s.startMs); last = Math.max(last, s.endMs) }
   const minutes = input.segments.length ? (last - first) / 60_000 : undefined
-  const base = { note: input.note, userInstruction: input.userInstruction, title: input.meeting.title, attendees: input.meeting.attendees, mine: input.mine, language, summaryLanguage, minutes, me: input.me, spelling: input.words && spellingLine(input.words), oneMic: oneMic(input.segments), minutesTemplate: /^(vi($|[-_])|vietnam)/i.test(input.summaryLanguage || input.language || '') ? 'vi' as const : undefined }
+  const base = { note: input.note, userInstruction: input.userInstruction, minutesCustom: input.minutesCustom, title: input.meeting.title, attendees: input.meeting.attendees, mine: input.mine, language, summaryLanguage, minutes, me: input.me, spelling: input.words && spellingLine(input.words), oneMic: oneMic(input.segments), minutesTemplate: /^(vi($|[-_])|vietnam)/i.test(input.summaryLanguage || input.language || '') ? 'vi' as const : undefined }
   const segments = input.words ? input.segments.map((x) => ({ ...x, text: respell(x.text, input.words!) })) : input.segments
   let transcript = transcriptText(segments)
   // worked out here, from the lines themselves: once a long meeting is notes on its parts there are none to tell by
