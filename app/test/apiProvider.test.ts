@@ -6,11 +6,12 @@ const messages = [{ role: 'system' as const, content: 'Viết biên bản' }, { 
 const cfg = (provider: ApiConfig['provider']): ApiConfig => ({ provider, key: 'SECRET-KEY', model: 'm1' })
 
 test('mặc định là LLM local: không có provider hay key thì không có cấu hình API', () => {
-  expect(apiConfig({})).toBeUndefined()
-  expect(apiConfig({ apiProvider: 'claude' })).toBeUndefined()
-  expect(apiConfig({ apiProvider: 'claude', apiKey: '   ' })).toBeUndefined()
-  expect(apiConfig({ apiProvider: 'bogus' as never, apiKey: 'k' })).toBeUndefined()
-  expect(apiConfig({ apiProvider: 'openai', apiKey: ' k ' })).toMatchObject({ provider: 'openai', key: 'k' })
+  const open = (x: string) => 'k-' + x
+  expect(apiConfig({}, open)).toBeUndefined()
+  expect(apiConfig({ apiProvider: 'claude' }, open)).toBeUndefined()
+  expect(apiConfig({ apiProvider: 'claude', apiKeys: { claude: '' } }, open)).toBeUndefined()
+  expect(apiConfig({ apiProvider: 'bogus' as never, apiKeys: { claude: 'k' } }, open)).toBeUndefined()
+  expect(apiConfig({ apiProvider: 'openai', apiKeys: { openai: 's' } }, open)).toMatchObject({ provider: 'openai', key: 'k-s' })
 })
 test.each(['claude', 'openai', 'gemini'] as const)('%s: chỉ chữ của transcript được gửi đi, không có audio, key không nằm trong body', (p) => {
   const r = buildApiRequest(cfg(p), { messages, maxTokens: 500 })

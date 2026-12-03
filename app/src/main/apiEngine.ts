@@ -4,7 +4,7 @@ import type { EngineMessage } from '../shared/engine-protocol'
 /**
  * Bé Mõ: the notes can be written by a cloud model instead of the local one, when the person typed an API key.
  * Local stays the default. Only the transcript's text goes out (the prompt), never audio, and what is on is shown
- * while recording (apiStatus). The key lives in settings.json beside the other settings.
+ * while recording (apiStatus). Keys live in settings.json sealed with safeStorage, one per provider.
  */
 export type ApiProvider = 'claude' | 'openai' | 'gemini'
 export type ApiConfig = { provider: ApiProvider; key: string; model?: string }
@@ -13,13 +13,47 @@ export const DEFAULT_API_MODEL: Record<ApiProvider, string> = { claude: 'claude-
 const PROVIDERS: ApiProvider[] = ['claude', 'openai', 'gemini']
 const NAMES: Record<ApiProvider, string> = { claude: 'Claude', openai: 'ChatGPT', gemini: 'Gemini' }
 
-/** the settings read as a config; undefined (use the local model) unless a known provider and a key are both there */
-export function apiConfig(s: { apiProvider?: string; apiKey?: string; apiModel?: string }): ApiConfig | undefined {
+export type ApiKeys = Partial<Record<ApiProvider, string>>
+export type ApiModels = Partial<Record<ApiProvider, string>>
+export const API_PROVIDERS = PROVIDERS
+export const providerLabel = (p: ApiProvider): string => NAMES[p]
+
+/**
+ * The settings read as a config; undefined (use the local model) unless a known provider is chosen and has a key.
+ * Keys sit in settings.json only sealed (safeStorage), one per provider; `open` unseals the one in use.
+ */
+export function apiConfig(s: { apiProvider?: string; apiKeys?: ApiKeys; apiModels?: ApiModels }, open: (sealed: string) => string): ApiConfig | undefined {
   const provider = s.apiProvider as ApiProvider | undefined
-  const key = s.apiKey?.trim()
-  if (!provider || !PROVIDERS.includes(provider) || !key) return undefined
-  const model = s.apiModel?.trim()
+  if (!provider || !PROVIDERS.includes(provider)) return undefined
+  const sealed = s.apiKeys?.[provider]
+  if (!sealed) return undefined
+  let key: string
+  try { key = open(sealed).trim() } catch { return undefined }
+  if (!key) return undefined
+  const model = s.apiModels?.[provider]?.trim()
   return { provider, key, ...(model ? { model } : {}) }
+}
+
+/** a settings.json from before keys were sealed: the plain apiKey moves into apiKeys (sealed) and is dropped */
+export function migrateApiKey(s: { apiProvider?: string; apiKey?: string; apiKeys?: ApiKeys; apiModel?: string; apiModels?: ApiModels }, seal: (plain: string) => string):
+  { apiKeys: ApiKeys; apiKey: undefined; apiModels?: ApiModels } | undefined {
+  if (s.apiKey === undefined) return undefined
+  const plain = s.apiKey.trim()
+  const provider = s.apiProvider as ApiProvider | undefined
+  const out: { apiKeys: ApiKeys; apiKey: undefined; apiModels?: ApiModels } = { apiKeys: { ...s.apiKeys }, apiKey: undefined }
+  if (plain && provider && PROVIDERS.includes(provider) && !out.apiKeys[provider]) {
+    out.apiKeys[provider] = seal(plain)
+    if (s.apiModel?.trim()) out.apiModels = { ...s.apiModels, [provider]: s.apiModel.trim() }
+  }
+  return out
+}
+
+/** "Thử kết nối": one tiny request with fixed text (nothing of the person's), to see the key and model work */
+export async function pingApi(cfg: ApiConfig, fetchFn: typeof fetch = fetch): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    await apiChat(cfg, { messages: [{ role: 'user', content: 'ping' }], maxTokens: 8 }, undefined, fetchFn)
+    return { ok: true }
+  } catch (e) { return { ok: false, error: e instanceof Error ? e.message : String(e) } }
 }
 
 /** shown on the recording bar and in Settings while the notes are written in the cloud */
