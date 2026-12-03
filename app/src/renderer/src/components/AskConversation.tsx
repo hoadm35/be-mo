@@ -13,6 +13,7 @@ import { AnswerText } from './AnswerText'
 import { Loading } from './Loading'
 import { LoadingContent } from './LoadingContent'
 import { NotesModelWait } from './NotesModelWait'
+import { AskDownloadCard } from './AskDownloadCard'
 import { ThinkingDots } from './ThinkingDots'
 import { ConversationActions } from './ConversationActions'
 import { ScrollFade } from './ScrollFade'
@@ -310,6 +311,8 @@ export function AskConversation({ id, pendingDraftKey, initial, loadError = fals
         {onClose && <button type="button" data-testid="chat-close" className="ghost-btn workspace-icon" onClick={onClose} aria-label={t('Close')} title={t('Close')}><X size={16} aria-hidden="true" /></button>}
       </div>
     </header>}
+    {/* light mode: Ask needs the notes model (Gemma 4) on this computer; ask before downloading it, and say the speed depends on the computer */}
+    {unsent && <div className="ask-model-notice mb-4"><NotesModelWait onDemand={(bytes, name) => <AskDownloadCard bytes={bytes} name={name} />} downloading={percent => <p role="status" className="text-sm text-muted">{t("Your question is waiting for Bé Mõ's AI to download.")} <span className="whitespace-nowrap">{percent}</span></p>}>{null}</NotesModelWait></div>}
     <div className="ask-thread-wrap">
       <ScrollFade><div className={`ask-thread${panel ? " chat-history" : ""}${unsent ? ' ask-thread-empty' : ''}`} ref={scroll}>
         <div ref={content} className="ask-thread-content">
@@ -389,7 +392,7 @@ function Turn({ turn, chat, panel, showCopy, onSource, onRetry, retryDisabled }:
   return <div data-testid={`${prefix}-turn`} data-status={turn.status} data-show-copy={showCopy || undefined} className="ask-turn">
     <p className="ask-question" data-testid={`${prefix}-question`}>{turn.question}</p>
     {(turn.status === 'waiting' || live && !answer) && (chat.waitsForModel && turn.status === 'waiting'
-      ? <NotesModelWait downloading={percent => <p role="status" className="text-sm text-muted">{t("Your question is waiting for Bé Mõ's AI to download.")} <span className="whitespace-nowrap">{percent}</span></p>}><p role="status" className="text-sm text-muted">{t('Getting ready to answer. Bé Mõ is still setting up.')}</p></NotesModelWait>
+      ? <NotesModelWait onDemand={(bytes, name) => <AskDownloadCard bytes={bytes} name={name} onCancel={() => window.yogurt.conversations.stop(chat.id)} />} downloading={percent => <p role="status" className="text-sm text-muted">{t("Your question is waiting for Bé Mõ's AI to download.")} <span className="whitespace-nowrap">{percent}</span></p>}><p role="status" className="text-sm text-muted">{t('Getting ready to answer. Bé Mõ is still setting up.')}</p></NotesModelWait>
       : <p className="chat-progress" role="status">{chat.waitsForMeeting && turn.status === 'waiting' ? t('Bé Mõ will answer once the meeting ends.') : <><ThinkingDots /><StepText step={turn.status === 'waiting' ? undefined : turn.step} /></>}</p>)}
     {answer && <div data-testid={`${prefix}-answer`} dir="auto" data-streaming={live || undefined} className={`note-prose chat-answer${live ? ' stream-caret' : ''}`}><AnswerText md={answer} live={live} sources={turn.sources} onSource={onSource} /></div>}
     {answer && !live && <div className="chat-answer-actions"><button className="text-action chat-copy-action" data-testid="chat-copy-answer" aria-label={copied ? t('Copied') : t('Copy answer')} onClick={() => {

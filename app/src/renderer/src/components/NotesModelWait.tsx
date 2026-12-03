@@ -7,7 +7,7 @@ import { notesPercent } from '../notesSetup'
  * Waiting notes and answers share the first model's failure and its existing setup retry. downloading: what to show
  * instead while the first notes model is still downloading (every system reports how far it is, as percent).
  */
-export function NotesModelWait({ children, downloading, onDemand }: { children: ReactNode; downloading?: (percent: string) => ReactNode; /** light mode: what to show instead while the notes model has not been downloaded */ onDemand?: (bytes?: number) => ReactNode }) {
+export function NotesModelWait({ children, downloading, onDemand }: { children: ReactNode; downloading?: (percent: string) => ReactNode; /** light mode: what to show instead while the notes model has not been downloaded */ onDemand?: (bytes?: number, name?: string) => ReactNode }) {
   const [setup, setSetup] = useState<SetupState>()
   const [ai, setAi] = useState<AiState>()
   const [retrying, setRetrying] = useState(false)
@@ -25,7 +25,7 @@ export function NotesModelWait({ children, downloading, onDemand }: { children: 
     finally { setRetrying(false) }
   }
   // a cloud AI chosen needs no model on this computer: the notes simply wait their turn to be written
-  if (onDemand && setup?.notesOnDemand && ai?.chosen === 'local') return onDemand(setup.notesTotalBytes)
+  if (onDemand && setup?.notesOnDemand && ai?.chosen === 'local') return onDemand(setup.notesTotalBytes, setup.notesModelName)
   if (ai && ai.chosen !== 'local') return children
   if (!setup?.notesError) {
     if (downloading && setup && (setup.notesFraction !== undefined || setup.notesDownloading)) return downloading(notesPercent(setup.notesFraction ?? 0))
