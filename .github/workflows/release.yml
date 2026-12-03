@@ -207,7 +207,7 @@ jobs:
           grep -q 'BeMo-windows-x64\.exe' latest.yml && grep -q 'BeMo-linux-x86_64\.AppImage' latest-linux.yml || { echo "::error::latest*.yml lost the installer"; exit 1; }
           if grep -q -- '-setup\.' latest*.yml; then echo "::error::latest*.yml must not name the website's copies"; exit 1; fi
           cd ..
-          gh release create "${{ github.ref_name }}" files/* --repo "${{ github.repository }}" --title "Yogurt ${GITHUB_REF_NAME#v}" --generate-notes --latest
+          gh release create "${{ github.ref_name }}" files/* --repo "${{ github.repository }}" --title "Bé Mõ ${GITHUB_REF_NAME#v}" --generate-notes --latest
 
   # a draft with a Mac built by hand gets the Windows and Linux files; it stays a draft
   draft:
