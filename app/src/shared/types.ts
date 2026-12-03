@@ -68,6 +68,9 @@ export type YogurtApi = {
   /** telling speakers apart, meeting by meeting: where each pass has got to (a meeting not in it has none running) */
   voicesProgress: {
     all(): Promise<Record<string, import('./voicesProgress').VoicesProgress>>
+    /** skip the voices step of a meeting: it is stopped, and the summary goes on */
+    skip(id: string): Promise<void>
+    rerun(id: string): Promise<void>
     on(cb: (id: string, p: import('./voicesProgress').VoicesProgress | null) => void): () => void
   }
   /** the "Take notes?" and "Stop recording?" card */

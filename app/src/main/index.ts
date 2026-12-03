@@ -84,6 +84,7 @@ import { hookVoices } from './voices'
 import { voiceModel } from './voices/model'
 import { hookPrecompute } from './voices/precompute'
 import { passedMeetings } from './voices/passed'
+import { skippedMeetings, withSkipped } from './voices/skipped'
 import { embedProcess, voicesProcess } from './voices/process'
 import { hookReadAhead, readAheadAllowed } from './notes/readAhead'
 import { createQueue, isSmallMac, notesMemory } from './notes/queue'
@@ -928,12 +929,15 @@ app.whenReady().then(() => {
   })
   // where each meeting's voices pass has got to, for the list and the meeting page (a window opened later asks for it)
   const voicesProgress = new Map<string, import('../shared/voicesProgress').VoicesProgress>()
-  ipcMain.handle('voices:progress-all', () => Object.fromEntries(voicesProgress))
+  const voicesSkipped = skippedMeetings(join(userDataDir(), 'voices-skipped.json'))
+  ipcMain.handle('voices:progress-all', () => withSkipped(Object.fromEntries(voicesProgress), voicesSkipped.all()))
+  ipcMain.handle('voices:skip', (_e, id: string) => voices.skip(String(id)))
+  ipcMain.handle('voices:rerun', (_e, id: string) => voices.rerun(String(id)))
   const voices = hookVoices({
     early,
     store, queue, on: speakersApart, model: voicesModel.path, off: isFake() && process.env.YOGURT_FAKE_VOICES !== '1', fake: isFake(),
     trackFile: (id, track) => trackFile(meetingDir(id), track, audioKinds),
-    passed: passedMeetings(join(userDataDir(), 'voices-passed.json')),
+    passed: passedMeetings(join(userDataDir(), 'voices-passed.json')), skipped: voicesSkipped,
     meetings: () => store.meetings({ limit: 1000 }).filter(m => m.state === 'stopped' || m.state === 'done').map(m => m.id),
     helper: audioHelperPath, tellApart: voicesProcess(join(__dirname, 'voices.js')),
     progress: (id, p) => { if (p) voicesProgress.set(id, p); else voicesProgress.delete(id); win?.webContents.send('voices:progress', id, p) },

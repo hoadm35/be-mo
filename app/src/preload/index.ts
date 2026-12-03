@@ -43,6 +43,8 @@ const api: YogurtApi = {
   },
   voicesProgress: {
     all: () => ipcRenderer.invoke('voices:progress-all'),
+    skip: (id) => ipcRenderer.invoke('voices:skip', id),
+    rerun: (id) => ipcRenderer.invoke('voices:rerun', id),
     on: (cb) => {
       const on = (_e: unknown, id: string, p: Parameters<typeof cb>[1]) => cb(id, p)
       ipcRenderer.on('voices:progress', on)
