@@ -21,7 +21,7 @@ const stopsOf = (s: { store: Store; m: Meeting; stopWith: (m: Meeting) => void }
 /** waits for what an assertion needs, up to 5 s: a fixed sleep was too short on a slow Windows runner */
 const until = (check: () => void) => vi.waitFor(check, { timeout: 5000, interval: 10 })
 
-function setup(o: { source?: string; summaryLanguage?: () => string; me?: string; named?: () => Promise<void>; namesWaitMs?: number; voiced?: (id: string) => Promise<void>; reply?: string | ((prompt: string) => string); during?: () => void; load?: Promise<void>; title?: string; recording?: () => boolean; smallMac?: boolean; showLoading?: boolean } = {}) {
+function setup(o: { source?: string; summaryLanguage?: () => string; me?: string; named?: () => Promise<void>; namesWaitMs?: number; voiced?: (id: string) => Promise<void>; reply?: string | ((prompt: string) => string); during?: () => void; load?: Promise<void>; title?: string; recording?: () => boolean; smallMac?: boolean; showLoading?: boolean; writer?: () => string } = {}) {
   const d = mkdtempSync(join(tmpdir(), 'yogurt-notes-'))
   dirs.push(d)
   const store = openStore(join(d, 'yogurt.db'))
@@ -43,13 +43,29 @@ function setup(o: { source?: string; summaryLanguage?: () => string; me?: string
   const queue = createQueue({ recording: o.recording ?? (() => false), smallMac: o.smallMac ?? false })
   const notes = hookNotes({
     store, queue, model: { llm: async (signal) => { if (signal) signals.push(signal); await o.load; return llm }, needsLoad: () => true }, showLoading: o.showLoading,
-    transcribed: () => transcript, named: o.named, namesWaitMs: o.namesWaitMs, voiced: o.voiced, language: () => 'spanish', summaryLanguage: o.summaryLanguage,
+    transcribed: () => transcript, named: o.named, namesWaitMs: o.namesWaitMs, voiced: o.voiced, language: () => 'spanish', summaryLanguage: o.summaryLanguage, writer: o.writer,
     onStop: (fn) => stops.push(fn), send: (v) => sent.push(v), changed: (id) => changed.push(id), peopleRewriteMs: 30, me: () => o.me ?? '',
   })
   return { store, m, notes, sent, prompts, changed, queue, llm, signals, stop: () => stops.forEach((f) => f(m)), stopWith: (now: Meeting) => stops.forEach((f) => f(now)), transcribed }
 }
 
 describe('hookNotes', () => {
+  it('remembers which AI wrote the notes and when, and a hand edit does not change it', async () => {
+    const s = setup({ writer: () => 'openai:gpt-4.1' })
+    expect(s.store.writtenBy(s.m.id)).toEqual({ by: null, at: null })
+    s.notes.recover()
+    await until(() => expect(s.store.notes(s.m.id).enhanced).not.toBeNull())
+    const v = s.notes.view(s.m.id)
+    expect(v.writtenBy).toBe('openai:gpt-4.1'); expect(typeof v.writtenAt).toBe('number')
+    s.notes.setEnhanced(s.m.id, '## Mine edited', 1)
+    expect(s.notes.view(s.m.id).writtenBy).toBe('openai:gpt-4.1')
+  })
+  it('notes put in by another app (MCP) are labelled mcp; no label before there are enhanced notes', () => {
+    const s = setup()
+    expect(s.notes.view(s.m.id).writtenBy).toBeUndefined()
+    expect(s.notes.replace(s.m.id, 'enhanced', '## From Claude')).toBe('saved')
+    expect(s.notes.view(s.m.id).writtenBy).toBe('mcp')
+  })
   it('waits for an imported transcript before recovery or a manual rewrite creates notes', async () => {
     const s = setup({ source: 'audio-file' })
     s.store.updateMeeting(s.m.id, { transcriptionPending: true })

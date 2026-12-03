@@ -62,7 +62,7 @@ import { createPrompts } from './prompts'
 import { activeMeeting, bindMeetingApp, changeAttendee, getMeeting, initMeetings, onMeetingBound, onMeetingChange, onMeetingStart, onMeetingStop, onMeetingStopSaved, createFolderNote, publishMeetingChange, refreshEventSnapshots, linkEvent, unlinkEvent, prepareMeeting, startPreparedMeeting, resumeMeeting, pauseMeetingClock, renameMeeting, retryStopSave, setAttendees, startMeeting, stopMeeting, stopSavePending, withStopState } from './meeting'
 import { deleteMeeting } from './deleteMeeting'
 import { deleteStored, listStored } from './storage'
-import { apiConfig, CLOUD_MODEL, migrateApiKey, notesModelPath, routed } from './apiEngine'
+import { apiConfig, CLOUD_MODEL, DEFAULT_API_MODEL, migrateApiKey, notesModelPath, routed } from './apiEngine'
 import { emptyTrash, moveToTrash, purgeTrash } from './trash'
 import { isId, text, rewriteNote } from './ipcArgs'
 import { hookMics } from './mics'
@@ -939,6 +939,7 @@ app.whenReady().then(() => {
     // Windows and Linux: a note waiting while the model loads says so (a Mac shows what it always did)
     showLoading: platform !== 'darwin',
     summaryLanguage: () => summaryLanguageSetting(loadSettings(settingsFile)),
+    writer: () => { const c = apiConfig(loadSettings(settingsFile), openSecret); return c ? `${c.provider}:${c.model ?? DEFAULT_API_MODEL[c.provider]}` : `local:${basename(setup.notesPath() ?? '')}` },
     store, queue, model, language: meetingLanguage, onStop: onMeetingStopSaved, named: (id) => callNames.finished(id), earlier: (id) => readAhead.parts(id), me,
     transcribed: async (id) => { await recordingFinished(id); await transcriptFinished(id) },
     send: (v) => win?.webContents.send('notes:changed', v),

@@ -487,6 +487,8 @@ export type NoteView = {
   part?: { part: number; of: number }
   /** Windows and Linux: waiting while the notes model loads (it can take a while there) */
   step?: 'loading'
+  /** which AI wrote the enhanced notes ("claude:claude-sonnet-5-5", "local:<file>", "mcp") and when; absent for notes from before this was kept */
+  writtenBy?: string; writtenAt?: number
   /** Show the notice for a changed attendee list until this membership is dismissed. */
   peopleChanged: boolean
   /** the notes were just written again (for new people): what they replaced, so an open editor with no edits since takes them */
