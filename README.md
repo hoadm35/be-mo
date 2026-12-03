@@ -21,9 +21,16 @@ Bé Mõ ghi âm micro và âm thanh cuộc gọi, chép lời, rồi viết biê
 - **MCP cục bộ.** Cho Claude, ChatGPT, Cursor… đọc biên bản và bản chép lời trên máy bạn khi bạn bật trong Cài đặt.
 - **Tiếng Việt và tiếng Anh.** Có hướng dẫn từng bước khi mở app lần đầu, xem lại được trong Cài đặt.
 
+## Tải về
+
+- **Windows (64-bit):** [BeMo-windows-x64.exe](https://github.com/hoadm35/be-mo/releases/latest/download/BeMo-windows-x64.exe), trang tất cả bản: [Releases](https://github.com/hoadm35/be-mo/releases).
+- **macOS (Apple Silicon):** [BeMo-mac-arm64.dmg](https://github.com/hoadm35/be-mo/releases/latest/download/BeMo-mac-arm64.dmg).
+
+Hai liên kết chỉ hoạt động sau khi có bản phát hành (Release) đính kèm đúng tên file này và kho mã mở công khai. Bộ cài chưa ký chính thức, xem hướng dẫn bên dưới.
+
 ## Cài đặt
 
-Chưa có bản phát hành công khai. Tự build theo [docs/BUILD-INSTALLERS.md](docs/BUILD-INSTALLERS.md):
+Tự build theo [docs/BUILD-INSTALLERS.md](docs/BUILD-INSTALLERS.md):
 
 | Hệ điều hành | Yêu cầu | Cách có bộ cài |
 |---|---|---|
