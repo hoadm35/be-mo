@@ -1,3 +1,4 @@
+import { HardwareCard } from '../components/HardwareCard'
 import { AiPickerHost } from '../components/AiPickerHost'
 import { words as aiWords } from '../components/aiPickerModel'
 import { ModelsSettings } from '../components/ModelsSettings'
@@ -651,6 +652,7 @@ function SummaryAi() {
     <>
       <h2 className="settings-section-heading">{aiWords().title}</h2>
       <div data-testid="summary-ai" className="settings-group"><div className="settings-row"><div className="settings-row-copy w-full">
+        <HardwareCard />
         <AiPickerHost mode="settings" heading={false} />
       </div></div></div>
     </>

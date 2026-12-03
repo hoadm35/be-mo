@@ -101,6 +101,7 @@ import { hookGranola } from './granolaIpc'
 import { hookCaptionImport } from './captionsIpc'
 import { createAiProvider } from './aiProvider'
 import { hookAiProvider } from './aiProviderIpc'
+import { hardwareReport } from './hardwareReport'
 import { meetingImporter } from './mcp/importMeeting'
 import type { McpApp } from './mcp/server'
 import { hookMcp } from './mcp'
@@ -833,7 +834,7 @@ app.whenReady().then(() => {
   const saved = loadSettings(settingsFile)
   const backends = backendOrder(process.platform, process.env, saved.notesGpuBackend)
   const engine = isFake() ? new FakeEngine() : new UtilityEngine(join(__dirname, 'engine.js'), {
-    gpuFallback: process.platform !== 'darwin', cpuCrashes: process.platform === 'linux' && !shim, ...(shim ? { preload: shim } : {}),
+    gpuOff: () => loadSettings(settingsFile).engineGpu === 'off', gpuFallback: process.platform !== 'darwin', cpuCrashes: process.platform === 'linux' && !shim, ...(shim ? { preload: shim } : {}),
     backends, onBackend: (b) => { console.info('NOTES', `graphics found with ${b === 'auto' ? 'the default build' : b}; kept for next time`); updateSettings(settingsFile, { notesGpuBackend: b === 'vulkan' ? b : undefined }) },
     // the card ran out of memory (#165): fewer layers from the next launch on, too
     ...(saved.notesGpuLayers ? { gpuLayers: saved.notesGpuLayers } : {}), onGpuLayers: (l) => updateSettings(settingsFile, { notesGpuLayers: l }),
@@ -1178,6 +1179,19 @@ app.whenReady().then(() => {
   const importer = meetingImporter({ store, me, app: meetingActions }, () => undefined, () => {})
   const aiProvider = createAiProvider({ file: settingsFile, seal: sealSecret, open: openSecret, changed: () => { win?.webContents.send('ai:on-state', aiProvider.state()); queue.modelArrived() } })
   hookAiProvider({ window: () => win, service: aiProvider })
+  // Settings > AI: what this computer can run, and the graphics on/off switch (engineGpu)
+  ipcMain.handle('hardware:report', async (e) => {
+    if (!win || e.sender !== win.webContents) throw new Error('The hardware check belongs to the main window')
+    const g = process.platform === 'darwin' ? undefined : await probeGpu()
+    const hw = isFake() ? await fakeHardware(process.platform) : toHardware(await readSysInfo(userDataDir()), g)
+    const catalog = loadCatalog({ bundled: bundledCatalog, licenses })
+    return { ...hardwareReport(hw, catalog.models), gpuSetting: loadSettings(settingsFile).engineGpu === 'off' ? 'off' : 'auto' }
+  })
+  ipcMain.handle('hardware:set-gpu', (e, v) => {
+    if (!win || e.sender !== win.webContents) throw new Error('The hardware check belongs to the main window')
+    updateSettings(settingsFile, { engineGpu: v === 'off' ? 'off' : undefined })
+    if (engine instanceof UtilityEngine) engine.restart()
+  })
   hookCaptionImport({ window: () => win, save: a => importer.one(a) as { id: string } })
   hookGranola({
     settingsFile, usedGranola, window: () => win, save: importer.one,

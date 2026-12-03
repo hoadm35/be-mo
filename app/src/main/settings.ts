@@ -70,6 +70,8 @@ export type Settings = { theme?: 'light' | 'dark'; language?: string; /** what t
   /** Bé Mõ: write the notes with a cloud model instead of the local one (apiEngine.ts). Both a provider and a key are needed; left out = local */
   /** Bé Mõ light mode: false = download the notes model at first run like Yogurt; left out = only when asked */
   notesOnDemand?: boolean
+  /** Settings > AI: 'off' = the notes engine never uses the graphics card; left out = automatic */
+  engineGpu?: 'auto' | 'off'
   /** the provider chosen as the default writer; left out = local */
   apiProvider?: 'claude' | 'openai' | 'gemini'
   /** one key per provider, sealed with safeStorage (never plain); aiProvider.ts */

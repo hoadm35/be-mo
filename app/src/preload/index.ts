@@ -172,6 +172,10 @@ const api: YogurtApi = {
     save: (id, side) => ipcRenderer.invoke('share:save', id, side),
   },
   audioUpload,
+  hardware: {
+    report: () => ipcRenderer.invoke('hardware:report'),
+    setGpu: (v) => ipcRenderer.invoke('hardware:set-gpu', v),
+  },
   ai: {
     state: () => ipcRenderer.invoke('ai:state'),
     onState: (cb) => {

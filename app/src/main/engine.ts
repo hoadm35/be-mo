@@ -97,7 +97,7 @@ export class UtilityEngine implements Engine {
    * backends (backendOrder): what probe() checks the graphics with until one finds a card; onBackend: the one that did.
    * gpuLayers: the cap kept from an earlier launch; onGpuLayers: a new one, after the card ran out of memory (#165).
    */
-  constructor(private workerPath: string, private opts: { gpuFallback?: boolean; cpuCrashes?: boolean; preload?: string; backends?: Backend[]; onBackend?: (b: Backend) => void; gpuLayers?: GpuLayers; onGpuLayers?: (l: GpuLayers) => void } & Partial<Limits> = {}) {
+  constructor(private workerPath: string, private opts: { /** Settings: never use the graphics card */ gpuOff?: () => boolean; gpuFallback?: boolean; cpuCrashes?: boolean; preload?: string; backends?: Backend[]; onBackend?: (b: Backend) => void; gpuLayers?: GpuLayers; onGpuLayers?: (l: GpuLayers) => void } & Partial<Limits> = {}) {
     this.limits = { ...WATCH, ...opts }
     this.backend = opts.backends?.[0] ?? 'auto'
     this.gpuLayers = opts.gpuLayers
@@ -162,11 +162,12 @@ export class UtilityEngine implements Engine {
     if (this.proc) return this.proc
     const { preload } = this.opts
     const vulkan = this.backend === 'vulkan'
-    const env = preload || this.cpuOnly || vulkan ? {
+    const forcedOff = !!this.opts.gpuOff?.()
+    const env = preload || this.cpuOnly || forcedOff || vulkan ? {
       ...process.env,
       ...(preload ? { LD_PRELOAD: [preload, process.env.LD_PRELOAD].filter(Boolean).join(':') } : {}),
       // off wins: without the card is without it, whichever build
-      ...(this.cpuOnly ? { YOGURT_ENGINE_GPU: 'off' } : vulkan ? { YOGURT_ENGINE_GPU: 'vulkan' } : {}),
+      ...(this.cpuOnly || forcedOff ? { YOGURT_ENGINE_GPU: 'off' } : vulkan ? { YOGURT_ENGINE_GPU: 'vulkan' } : {}),
     } : undefined
     const proc = utilityProcess.fork(this.workerPath, [], { serviceName: 'Bé Mõ Notes', ...(env ? { env } : {}) })
     this.loaded = false
@@ -285,4 +286,6 @@ export class UtilityEngine implements Engine {
   async unloadEmbed() { if (this.proc) await this.call({ type: 'unload-embed' }).done }
   onExit(cb: () => void) { this.exitListeners.push(cb) }
   dispose() { this.disposed = true; this.proc?.kill() }
+  /** the GPU setting changed: the next request starts a fresh engine that reads it */
+  restart() { if (this.proc) this.drop(() => new Error('The notes engine was restarted')) }
 }

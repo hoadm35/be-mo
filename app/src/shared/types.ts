@@ -258,6 +258,11 @@ export type YogurtApi = {
     /** the file just exported, in Finder */
     show(): void
   }
+  /** Settings > AI: this computer against the notes model (main/hardwareReport.ts), and the graphics switch */
+  hardware: {
+    report(): Promise<HardwareInfo>
+    setGpu(v: 'auto' | 'off'): Promise<void>
+  }
   /** which AI writes the summaries (main/aiProvider.ts). Keys never come back: only hasKey and the last 4 characters */
   ai: {
     state(): Promise<AiState>
@@ -593,3 +598,11 @@ export type StoredMeeting = { id: string; title: string; date: number; durationM
 export type AiProvider = 'claude' | 'openai' | 'gemini'
 export type AiTarget = 'local' | AiProvider
 export type AiState = { chosen: AiTarget; auto: boolean; providers: Array<{ provider: AiProvider; hasKey: boolean; last4?: string; model: string }> }
+
+/** main/hardwareReport.ts plus the saved graphics setting */
+export type HardwareInfo = {
+  ramGB: number; gpuKind: 'unified' | 'discrete' | 'none'; gpuName: string; vramGB: number
+  verdict: 'ok' | 'slow' | 'weak'
+  modelId?: string; modelName?: string; device?: 'gpu' | 'split' | 'cpu'; estTokPerSec?: number
+  gpuSetting: 'auto' | 'off'
+}
