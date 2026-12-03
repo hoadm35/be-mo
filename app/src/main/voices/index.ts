@@ -27,9 +27,6 @@ import type { VoicesProgress } from '../../shared/voicesProgress'
  */
 export const VOICES_VERSION = 2
 
-/** The summary waits this long for the voices, so it is written with them; past it the summary goes first and the labels land after it */
-export const VOICES_WAIT_MS = 2 * 60_000
-
 type Told = { turns: Array<{ startMs: number; endMs: number; voice: number }>; voices: number; short?: { byVoice: number; byNeighbour: number }; windows?: { embedded: number; known: number } }
 /** One recording's voices told apart (process.ts runs the worker); rejects when stopped through the signal */
 /** onProgress: seconds of the recording read so far (told every few seconds) */
@@ -37,7 +34,7 @@ export type TellApart = (request: VoicesRequest, signal: AbortSignal, onProgress
 
 export function hookVoices(p: {
   store: Pick<Store, 'meeting' | 'segments' | 'setSegmentSpeakers' | 'speakerOrder'>
-  queue: Pick<Queue, 'enqueue' | 'later'>
+  queue: Pick<Queue, 'enqueue' | 'later' | 'cancelAnalysis'>
   /** telling speakers apart is on in Settings */
   on: () => boolean
   /** the voice model's file once it is downloaded and checked (model.ts) */
@@ -63,7 +60,8 @@ export function hookVoices(p: {
   /** a test's stand-in for the model: no download, no worker; each line of the other side another voice, in turn,
    * with the same naming and refresh as the real thing */
   fake?: boolean
-  summaryWaitMs?: number
+  /** the meetings whose voices step the person skipped (skipped.ts) */
+  skipped?: { has(id: string): boolean; add(id: string): void; remove(id: string): void }
   /** where a meeting's pass has got to, for the list and the meeting page; null when there is none (done, failed, not due) */
   progress?: (id: string, p: VoicesProgress | null) => void
   log?: (msg: string) => void
@@ -79,6 +77,7 @@ export function hookVoices(p: {
   }
   /** a finished meeting with lines still to name */
   const due = (id: string) => {
+    if (p.skipped?.has(id)) return false
     const m = p.store.meeting(id)
     if (!m || m.state === 'recording') return false
     const side = sideOf(id)
@@ -166,15 +165,24 @@ export function hookVoices(p: {
     run,
     catchUp,
     /**
-     * For the summary: the same pass, waited on for at most VOICES_WAIT_MS. Past that it resolves anyway, and the pass
-     * goes behind the summary in the queue: its labels land afterwards.
+     * For the summary: the same pass, waited on until it is done (one step after the other: it is never stopped and
+     * started over for the summary). A skipped step is not waited on. The person can skip it while the summary waits.
      */
-    async forSummary(id: string): Promise<void> {
-      const job = run(id)
-      let timer: NodeJS.Timeout | undefined
-      const late = await Promise.race([job.then(() => false), new Promise<boolean>(r => { timer = setTimeout(() => r(true), p.summaryWaitMs ?? VOICES_WAIT_MS) })])
-      clearTimeout(timer)
-      if (late) { log('voices: the summary goes first, the voices are told apart after it'); p.queue.later(id, 'voices') }
+    forSummary: (id: string): Promise<void> => run(id),
+    /** the person skips the step: the pass is stopped (its worker is killed), the summary goes on, and it is not run again by itself */
+    async skip(id: string): Promise<void> {
+      p.skipped?.add(id)
+      const pending = runs.get(id)
+      await p.queue.cancelAnalysis(id, 'voices')
+      await pending
+      p.progress?.(id, { phase: 'skipped' })
+      log('voices: skipped by the person')
+    },
+    /** the person wants the step after all */
+    rerun(id: string): Promise<void> {
+      p.skipped?.remove(id)
+      p.progress?.(id, null)
+      return run(id)
     },
     /** resolves once no pass is waiting or running for the meeting: its recording is needed until then */
     settled: (id: string): Promise<void> => runs.get(id) ?? Promise.resolve(),

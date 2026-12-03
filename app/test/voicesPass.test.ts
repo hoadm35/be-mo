@@ -4,8 +4,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { openStore, type Store } from '../src/main/store'
 import { createQueue } from '../src/main/notes/queue'
-import { hookVoices, VOICES_VERSION, VOICES_WAIT_MS, type TellApart } from '../src/main/voices'
+import { hookVoices, VOICES_VERSION, type TellApart } from '../src/main/voices'
 import { passedMeetings } from '../src/main/voices/passed'
+import { skippedMeetings, withSkipped } from '../src/main/voices/skipped'
 import { voiceModel } from '../src/main/voices/model'
 import { nativeDir, workerEnv } from '../src/main/voices/process'
 import type { DownloadDeps } from '../src/main/downloader'
@@ -28,7 +29,7 @@ const wait = (ms = 5) => new Promise((r) => setTimeout(r, ms))
 /** two voices taking turns: the lines of the other side, each a voice of its own in turn */
 const twoVoices: TellApart = async (request) => ({ turns: request.spans.map((s, i) => ({ ...s, voice: i % 2 })), voices: 2 })
 
-function setup(o: { tellApart?: TellApart; on?: () => boolean; model?: () => string | undefined; recording?: () => boolean; smallMac?: boolean; summaryWaitMs?: number; speakers?: Array<string | null>; room?: Array<string | null>; passed?: Map<string, number>; audio?: (track: string) => string | null; withProgress?: boolean } = {}) {
+function setup(o: { tellApart?: TellApart; on?: () => boolean; model?: () => string | undefined; recording?: () => boolean; smallMac?: boolean; skipped?: Set<string>; speakers?: Array<string | null>; room?: Array<string | null>; passed?: Map<string, number>; audio?: (track: string) => string | null; withProgress?: boolean } = {}) {
   const store = openStore(join(tmp(), 'yogurt.db'))
   stores.push(store)
   const m = store.createMeeting({ title: 'Sync', startedAt: 1, endedAt: 2, eventId: null, app: null, attendees: [], state: 'stopped' })
@@ -47,7 +48,7 @@ function setup(o: { tellApart?: TellApart; on?: () => boolean; model?: () => str
     store, queue, on: o.on ?? (() => true), model: o.model ?? (() => '/models/voices/voice.onnx'),
     trackFile: (_id, track) => (o.audio ? o.audio(track) : `/meetings/${track}.ogg`), helper: () => '/bin/yogurt-audio', tellApart,
     passed: { version: (id) => passed.get(id), add: (id, version) => { passed.set(id, version) } }, meetings: () => store.meetings({ limit: 50 }).map((x) => x.id),
-    changed: (id) => changed.push(id), log: (s) => logs.push(s), summaryWaitMs: o.summaryWaitMs, progress: (_id, p) => progress.push(p),
+    changed: (id) => changed.push(id), log: (s) => logs.push(s), skipped: o.skipped ? { has: (id) => o.skipped!.has(id), add: (id) => { o.skipped!.add(id) }, remove: (id) => { o.skipped!.delete(id) } } : undefined, progress: (_id, p) => progress.push(p),
   })
   const them = () => store.segments(m.id).filter((s) => s.track === 'them').map((s) => s.speaker)
   const mic = () => store.segments(m.id).filter((s) => s.track === 'me').map((s) => s.speaker)
@@ -277,37 +278,62 @@ describe('a meeting told apart by an older pass gets its leftover lines filled i
   })
 })
 
-describe('the summary waits for the voices, but not for long', () => {
-  it('two minutes at most', () => {
-    expect(VOICES_WAIT_MS).toBe(2 * 60_000)
-  })
-  it('a slow pass is put behind the summary, and its labels land afterwards', async () => {
-    const order: string[] = []
+describe('the summary waits for the voices, one step after the other', () => {
+  it('a slow pass is waited on, not stopped and started over', async () => {
     let tries = 0
-    const s = setup({ summaryWaitMs: 30, tellApart: (r, signal) => new Promise((resolve, reject) => {
-      order.push(`voices ${++tries}`)
-      if (tries === 2) return resolve(twoVoices(r, signal))
-      signal.addEventListener('abort', () => reject(new Error('stopped')))
-    }) })
+    const s = setup({ tellApart: async (r, signal) => { tries++; await wait(150); return twoVoices(r, signal) } })
     await s.voices.forSummary(s.m.id)
-    // the wait is over, the pass is not
-    expect(s.them()).toEqual([null, null, null, null])
-    const summary = s.queue.enqueue(async () => { order.push('summary') }, 'enhance', s.m.id)
-    await summary
-    await s.voices.settled(s.m.id)
-    expect(order).toEqual(['voices 1', 'summary', 'voices 2'])
+    expect(tries).toBe(1)
     expect(s.them()).toEqual(['Speaker 1', 'Speaker 2', 'Speaker 1', 'Speaker 2'])
-  })
-  it('a pass that never ends holds the summary back no longer than that', async () => {
-    const s = setup({ summaryWaitMs: 20, tellApart: () => new Promise(() => {}) })
-    const before = Date.now()
-    await s.voices.forSummary(s.m.id)
-    expect(Date.now() - before).toBeLessThan(2000)
   })
   it('a quick pass is not waited on any longer than it takes', async () => {
-    const s = setup({ summaryWaitMs: 60_000 })
+    const s = setup()
     await s.voices.forSummary(s.m.id)
     expect(s.them()).toEqual(['Speaker 1', 'Speaker 2', 'Speaker 1', 'Speaker 2'])
+  })
+})
+
+describe('skipping the voices step', () => {
+  it('stops a running pass, lets the summary go on, and says skipped', async () => {
+    let signalSeen: AbortSignal | undefined
+    const s = setup({ skipped: new Set(), tellApart: (_r, signal) => new Promise((_res, reject) => { signalSeen = signal; signal.addEventListener('abort', () => reject(new Error('stopped'))) }) })
+    const summary = s.voices.forSummary(s.m.id)
+    await until(() => expect(signalSeen).toBeDefined())
+    await s.voices.skip(s.m.id)
+    await summary
+    expect(signalSeen!.aborted).toBe(true)
+    expect(s.progress.at(-1)).toEqual({ phase: 'skipped' })
+    expect(s.them()).toEqual([null, null, null, null])
+  })
+  it('a pass still waiting in the queue never starts', async () => {
+    const skipped = new Set<string>()
+    const s = setup({ skipped })
+    const blocker = s.queue.enqueue(async () => { await wait(80) }, 'enhance', 'other')
+    const run = s.voices.run(s.m.id)
+    await s.voices.skip(s.m.id)
+    await run; await blocker
+    expect(s.asked).toHaveLength(0)
+    expect(skipped.has(s.m.id)).toBe(true)
+  })
+  it('a skipped meeting is not run again by itself, nor by catching up', async () => {
+    const s = setup({ skipped: new Set(), passed: new Map() })
+    await s.voices.skip(s.m.id)
+    await s.voices.run(s.m.id); s.voices.catchUp(); await wait(30)
+    expect(s.asked).toHaveLength(0)
+  })
+  it('run again takes the skip away and names the lines', async () => {
+    const s = setup({ skipped: new Set() })
+    await s.voices.skip(s.m.id)
+    await s.voices.rerun(s.m.id)
+    expect(s.them()).toEqual(['Speaker 1', 'Speaker 2', 'Speaker 1', 'Speaker 2'])
+  })
+  it('the skipped meetings are kept in a file and shown with the progress', () => {
+    const file = join(tmp(), 'skipped.json')
+    skippedMeetings(file).add('made-up-meeting-a')
+    expect(skippedMeetings(file).has('made-up-meeting-a')).toBe(true)
+    const again = skippedMeetings(file); again.remove('made-up-meeting-a')
+    expect(skippedMeetings(file).all()).toEqual([])
+    expect(withSkipped({ a: { phase: 'listening', fraction: 0.4 } }, ['a', 'b'])).toEqual({ a: { phase: 'listening', fraction: 0.4 }, b: { phase: 'skipped' } })
   })
 })
 
