@@ -109,6 +109,7 @@ export class SetupController {
   private background: Promise<void> | undefined
   private backgroundItem: Item | undefined
   private firstItem: Item | undefined
+  private embedItem: Item | undefined
   private upgradeAbort: AbortController | undefined
   private upgradeDownload: Promise<void> | undefined
   private upgradeChange: Promise<void> | undefined
@@ -220,6 +221,31 @@ export class SetupController {
         this.set({ ...this._state, notesUpgradeInstalled: false, notesUpgradeSkipped: true })
       })
     })
+  }
+
+  /**
+   * Bé Mõ: a cloud AI writes the summaries, so the notes model(s) can go: the first and the bigger one, never the speech or
+   * the meaning-search model. Back to light mode (fetched again only when asked); the bigger one is not fetched on its own.
+   * Removal runs where `retire` says (between jobs, after the engine let go). Not while the first one is still downloading.
+   */
+  removeLocalNotes(retire: (remove: () => void) => Promise<void>): Promise<'ok' | 'busy'> {
+    if (this._state.notesDownloading) return Promise.resolve('busy')
+    const first = this.firstItem, embed = this.embedItem
+    if (!first || !embed) return Promise.resolve('ok')
+    if (this.upgradeChange) return this.upgradeChange.then(() => 'busy' as const)
+    this.deps.upgradePreference?.save(true)
+    this.upgradeAbort?.abort()
+    return this.changeUpgrade(async () => {
+      await this.upgradeDownload
+      await retire(() => {
+        for (const item of [first, this.backgroundItem]) if (item) this.removeFiles(join(item.dir, item.fileName))
+        this.paths = { ...this.paths!, llm: undefined, recommendedLlm: undefined }
+        this.backgroundFailed = false
+        this.onDemand = () => this.startNotes(first, embed)
+        this.set({ ...this._state, notesOnDemand: true, notesTotalBytes: first.bytes, notesUpgradeInstalled: false, notesUpgradeSkipped: true,
+          notesUpgradeDownloading: undefined, notesUpgradeFraction: undefined, notesUpgradeTotalBytes: undefined, notesUpgradeEtaSec: undefined, notesUpgradePending: undefined, notesError: undefined })
+      })
+    }).then(() => 'ok' as const)
   }
 
   private changeUpgrade(run: () => Promise<void>): Promise<void> {
@@ -477,6 +503,7 @@ export class SetupController {
         if (isVerified(starterItem.dir, starterItem.fileName, this.sha(starterItem))) this.paths.llm = join(starterItem.dir, starterItem.fileName)
       }
       this.set({ phase: 'ready', fraction: 1, notesUpgradeBytes: bigger?.bytes, notesUpgradeSkipped: skipped, notesUpgradeInstalled: hasUpgrade, ...(lazy ? { notesOnDemand: true, notesTotalBytes: starterItem.bytes } : {}) })
+      this.embedItem = embedItem
       if (lazy) this.onDemand = () => this.startNotes(starterItem, embedItem)
       else this.startNotes(starterItem, embedItem)
       if (pk) this.startSpeech({ pk, existing, speed, key, pkRtf, whisperTimed, candidates, asrItem, hw, big: asrItem(asr.model) })

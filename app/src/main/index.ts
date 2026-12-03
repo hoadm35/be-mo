@@ -869,6 +869,10 @@ app.whenReady().then(() => {
     await model.unload()
     remove()
   }, 'enhance')))
+  ipcMain.handle('setup:remove-local-notes', (event) => event.sender === win?.webContents ? setup.removeLocalNotes(remove => queue.enqueue(async () => {
+    await model.unload()
+    remove()
+  }, 'enhance')) : 'busy')
   setup.onNotesModel(() => { queue.modelArrived(); conversations.refresh() })
   // chat across meetings: every finished meeting chunked and embedded in the background, last in the queue
   const library = new Library(store.db)

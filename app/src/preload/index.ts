@@ -30,6 +30,7 @@ const api: YogurtApi = {
     skipUpgrade: () => ipcRenderer.invoke('setup:skip-upgrade'),
     downloadUpgrade: () => ipcRenderer.invoke('setup:download-upgrade'),
     removeUpgrade: () => ipcRenderer.invoke('setup:remove-upgrade'),
+    removeLocalNotes: () => ipcRenderer.invoke('setup:remove-local-notes'),
   },
   voiceModel: {
     state: () => ipcRenderer.invoke('voices:state'),

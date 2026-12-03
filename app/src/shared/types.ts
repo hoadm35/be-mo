@@ -57,6 +57,8 @@ export type YogurtApi = {
     skipUpgrade(): Promise<void>
     downloadUpgrade(): Promise<void>
     removeUpgrade(): Promise<void>
+    /** a cloud AI writes the summaries: delete the notes model from this computer (it can be downloaded again); 'busy' while it downloads */
+    removeLocalNotes(): Promise<'ok' | 'busy'>
   }
   voiceModel: {
     state(): Promise<import('./beta').VoiceModelState>
