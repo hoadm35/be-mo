@@ -6,3 +6,5 @@ export type VoicesProgress =
   | { phase: 'listening'; fraction: number }
   /** all heard; the voices are being grouped and the lines named */
   | { phase: 'grouping' }
+  /** the person skipped it for this meeting: the summary does not wait, and it is not run again by itself */
+  | { phase: 'skipped' }
