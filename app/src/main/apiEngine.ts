@@ -34,6 +34,10 @@ export function apiConfig(s: { apiProvider?: string; apiKeys?: ApiKeys; apiModel
   return { provider, key, ...(model ? { model } : {}) }
 }
 
+/** what the notes model asks for as its "file": a cloud provider needs none, so a placeholder stands for it (routed() never loads it) */
+export const CLOUD_MODEL = 'cloud'
+export const notesModelPath = (cloud: boolean, local: string | undefined): string | undefined => (cloud ? CLOUD_MODEL : local)
+
 /** a settings.json from before keys were sealed: the plain apiKey moves into apiKeys (sealed) and is dropped */
 export function migrateApiKey(s: { apiProvider?: string; apiKey?: string; apiKeys?: ApiKeys; apiModel?: string; apiModels?: ApiModels }, seal: (plain: string) => string):
   { apiKeys: ApiKeys; apiKey: undefined; apiModels?: ApiModels } | undefined {
