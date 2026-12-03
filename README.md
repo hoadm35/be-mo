@@ -10,6 +10,12 @@
 
 > Bé Mõ là bản fork cá nhân của [Yogurt](https://github.com/FrigadeHQ/yogurt) (© 2026 Frigade, MIT) do **Đào Mạnh Hoà** chỉnh sửa. Dự án cá nhân, không thương mại, không liên kết với Frigade.
 
+![Danh sách cuộc họp](docs/images/01-danh-sach.jpg)
+
+![Biên bản tóm tắt](docs/images/02-tom-tat.jpg)
+
+*Ảnh dùng dữ liệu mẫu hư cấu.* 📖 **[Hướng dẫn sử dụng chi tiết](docs/HUONG-DAN.md)**
+
 ### Tính năng
 
 - **Chép lời trực tiếp** từ micro và tiếng bên kia cuộc gọi, trên máy bạn.
@@ -53,6 +59,12 @@ Giấy phép MIT, xem [LICENSE](LICENSE).
 **Private AI meeting notes that run on your computer, with no bot in your call.**
 
 > Bé Mõ is a personal fork of [Yogurt](https://github.com/FrigadeHQ/yogurt) (© 2026 Frigade, MIT) by **Đào Mạnh Hoà**. A personal, non-commercial project, not affiliated with Frigade.
+
+![Meeting list](docs/images/01-danh-sach.jpg)
+
+![Summary](docs/images/02-tom-tat.jpg)
+
+*Screenshots use fictional sample data.* 📖 **[Detailed user guide (Vietnamese)](docs/HUONG-DAN.md)** · [Install and troubleshooting (English)](docs/README.md)
 
 ### Features
 
