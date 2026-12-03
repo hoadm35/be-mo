@@ -176,6 +176,10 @@ const api: YogurtApi = {
     saveAudio: (id) => ipcRenderer.invoke('share:save-audio', id),
   },
   audioUpload,
+  blockedPhrases: {
+    get: () => ipcRenderer.invoke('asr:get-blocked'),
+    set: (text) => ipcRenderer.invoke('asr:set-blocked', text),
+  },
   instructions: {
     get: (id) => ipcRenderer.invoke('instructions:get', id),
     getTemplate: () => ipcRenderer.invoke('instructions:get-template'),

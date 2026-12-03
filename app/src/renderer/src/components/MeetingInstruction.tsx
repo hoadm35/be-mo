@@ -9,6 +9,6 @@ export function MeetingInstruction({ meetingId, active }: { meetingId: string; a
   const save = () => { if (text.trim() !== saved.trim()) void window.yogurt.instructions.setMeeting(meetingId, text).then(() => setSaved(text)) }
   return <label className="mt-2 flex flex-col gap-1 text-[13px] text-muted">{w.meetingLabel}
     <textarea data-testid="note-instruction" rows={3} maxLength={2000} value={text} placeholder={w.meetingPlaceholder}
-      onChange={(e) => setText(e.target.value)} onBlur={save} className="summary-regenerate-input" />
+      onChange={(e) => setText(e.target.value)} onBlur={save} className="summary-regenerate-input summary-text-area" style={{ minHeight: 80 }} />
   </label>
 }

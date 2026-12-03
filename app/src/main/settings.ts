@@ -74,6 +74,8 @@ export type Settings = { theme?: 'light' | 'dark'; language?: string; /** what t
   summaryInstruction?: string
   /** Settings > AI: the person's own version of the Vietnamese minutes template (left out = the default) */
   minutesTemplate?: string
+  /** phrases whisper makes up over silence, one per line; lines holding one are dropped (asr/hallucination.ts) */
+  blockedPhrases?: string
   /** the same for one meeting, by id; it wins over the global one */
   meetingInstructions?: Record<string, string>
   /** Settings > AI: 'off' = the notes engine never uses the graphics card; left out = automatic */

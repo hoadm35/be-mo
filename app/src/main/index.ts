@@ -80,6 +80,7 @@ import { backendOrder, engineShim, SHIM, UtilityEngine } from './engine'
 import { createNotesModel } from './notes/model'
 import { FakeEngine } from './notes/fake'
 import { hookNotes } from './notes'
+import { setBlockedPhrases } from './asr/hallucination'
 import { hookVoices } from './voices'
 import { voiceModel } from './voices/model'
 import { hookPrecompute } from './voices/precompute'
@@ -1201,6 +1202,14 @@ app.whenReady().then(() => {
   // the person's own summary instruction: one for all meetings, one per meeting (notes/userInstruction.ts)
   const mainOnly = (e: { sender: unknown }) => { if (!win || e.sender !== win.webContents) throw new Error('Instructions belong to the main window') }
   ipcMain.handle('instructions:get', (e, id) => { mainOnly(e); const s = loadSettings(settingsFile); return { global: s.summaryInstruction ?? '', meeting: typeof id === 'string' ? s.meetingInstructions?.[id] ?? '' : '' } })
+  setBlockedPhrases(loadSettings(settingsFile).blockedPhrases)
+  ipcMain.handle('asr:get-blocked', (e) => { mainOnly(e); return loadSettings(settingsFile).blockedPhrases ?? '' })
+  ipcMain.handle('asr:set-blocked', (e, text) => {
+    mainOnly(e)
+    const clean = String(text ?? '').slice(0, 6000)
+    updateSettings(settingsFile, { blockedPhrases: clean.trim() || undefined })
+    setBlockedPhrases(clean)
+  })
   ipcMain.handle('instructions:get-template', (e) => { mainOnly(e); const own = loadSettings(settingsFile).minutesTemplate; return { text: own ?? DEFAULT_MINUTES, defaultText: DEFAULT_MINUTES, custom: !!own } })
   ipcMain.handle('instructions:set-template', (e, text) => {
     mainOnly(e)

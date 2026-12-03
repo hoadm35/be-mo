@@ -94,9 +94,17 @@ const CREDITS = [
 ]
 /** short: a credit is a name or two after its words (in characters, since Chinese has no spaces) */
 const CREDIT_MAX_CHARS = 80
+/** phrases the person added in Settings (lower case), one per line: a short line holding one is never said in a meeting */
+let blocked: string[] = []
+export function setBlockedPhrases(text: string | undefined): void {
+  blocked = (text ?? '').split(/\r?\n/).map((l) => l.normalize('NFKC').trim().toLowerCase()).filter(Boolean).slice(0, 200).map((l) => l.slice(0, CREDIT_MAX_CHARS))
+}
 export const isSubtitleCredit = (text: string): boolean => {
   const t = text.normalize('NFKC').trim()
-  return t.length <= CREDIT_MAX_CHARS && CREDITS.some((re) => re.test(t))
+  if (t.length > CREDIT_MAX_CHARS) return false
+  if (CREDITS.some((re) => re.test(t))) return true
+  const low = t.toLowerCase()
+  return blocked.some((b) => low.includes(b))
 }
 
 /**

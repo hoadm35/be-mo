@@ -266,6 +266,11 @@ export type YogurtApi = {
     show(): void
   }
   /** the person's own instruction for how summaries are written: one for all, one per meeting (main/notes/userInstruction.ts) */
+  /** words whisper makes up over silence that the person wants dropped, one per line */
+  blockedPhrases: {
+    get(): Promise<string>
+    set(text: string): Promise<void>
+  }
   instructions: {
     get(meetingId?: string): Promise<{ global: string; meeting: string }>
     setGlobal(text: string): Promise<void>
