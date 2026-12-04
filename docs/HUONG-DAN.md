@@ -4,13 +4,7 @@ Bé Mõ ghi âm cuộc họp, chép thành chữ, rồi viết biên bản tóm 
 
 > Các ảnh trong tài liệu dùng dữ liệu mẫu hư cấu (người, công ty, nội dung đều là bịa).
 
-**Có gì mới ở bản 0.1.0-beta.2**
-
-- Khi có cuộc gọi đang dùng micrô, nút **Ghi âm** đổi thành **Ghi cuộc gọi Teams** (hoặc Zoom…), bấm một lần là ghi cuộc gọi đó. Menu ở thanh menu (Mac) hoặc khay hệ thống (Windows) cũng có mục này. Xem mục 3.
-- Cuộc gọi Teams bị ngắt khi bạn thêm người (1-1 thành nhóm) mà quay lại trong 2 phút thì Bé Mõ ghi tiếp vào **cùng ghi chú**, giữ tên người nói.
-- Sau khi tạm dừng rồi tiếp tục, Bé Mõ đọc lại tên người trong cuộc gọi.
-- Bản phát hành chính thức nay luôn là bản **Latest**, link tải trong README không còn báo lỗi 404.
-- Nhật ký (`main.log`) ghi rõ lý do dừng, tiếp tục và bỏ qua gợi ý ghi, để dễ tìm lỗi (dòng bắt đầu bằng `CALL`).
+**Mới ở 0.1.0-beta.2:** nút **Ghi âm** đổi thành **Ghi cuộc gọi Teams** (hoặc Zoom…) khi có cuộc gọi, kèm mục tương ứng ở menu bar hoặc khay hệ thống; cuộc gọi Teams bị ngắt khi thêm người mà quay lại trong 2 phút thì ghi tiếp vào cùng ghi chú; đọc lại tên người nói sau khi tạm dừng. Xem mục 3.
 
 **Mục lục**
 
@@ -37,40 +31,14 @@ Bé Mõ ghi âm cuộc họp, chép thành chữ, rồi viết biên bản tóm 
 
 ## 1. Cài đặt và lần mở đầu tiên
 
-**Yêu cầu:** RAM từ 8 GB. Mac chip Apple Silicon, macOS 14.4 trở lên; hoặc Windows 10 (2004 trở lên) 64-bit. Còn trống khoảng **15 GB** ổ đĩa: bộ cài vài trăm MB, các mô hình AI tải về lần đầu thêm khoảng 5 đến 12 GB.
+**Yêu cầu:** RAM từ 8 GB; trống khoảng 15 GB ổ đĩa (mô hình AI tải về lần đầu 5 đến 12 GB). Mac chip Apple Silicon, macOS 14.4 trở lên; hoặc Windows 10 (2004 trở lên) 64-bit.
 
-**Tải về** tại [Releases](https://github.com/hoadm35/be-mo/releases/latest):
+**Tải về** tại [Releases](https://github.com/hoadm35/be-mo/releases/latest): `BeMo-mac-arm64.dmg` (Mac) hoặc `BeMo-windows-x64.exe` (Windows). Bộ cài chưa ký số nên hệ điều hành có thể cảnh báo.
 
-- Mac: `BeMo-mac-arm64.dmg`
-- Windows: `BeMo-windows-x64.exe`
-
-Bộ cài chưa được ký số nên hệ điều hành có thể cảnh báo. Đây là bình thường, các bước dưới cho cách mở.
-
-### Cài trên Mac
-
-1. Mở file `BeMo-mac-arm64.dmg`, kéo **Bé Mõ** vào thư mục **Applications**.
-2. Mở Bé Mõ từ Applications. Nếu macOS báo không mở được vì không xác minh được nhà phát triển:
-   - Chuột phải vào Bé Mõ trong Applications → **Open** → **Open**; hoặc
-   - Vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật**, kéo xuống chỗ báo về Bé Mõ, bấm **Vẫn mở (Open Anyway)** (cách này dùng được trên macOS 15 trở lên, khi chuột phải không còn hiện nút Open).
-3. Làm theo các bước cấp quyền khi app hỏi (xem phần "Cấp quyền trên Mac" bên dưới). Bật **Micrô** và **Ghi âm thanh hệ thống** là đủ để ghi; **Trợ năng (Accessibility)** cần nếu bạn muốn thấy tên người nói trong cuộc gọi Teams.
-
-### Cài trên Windows
-
-1. Chạy `BeMo-windows-x64.exe`. Nếu SmartScreen báo "Windows protected your PC": bấm **More info** → **Run anyway**.
-2. Chọn thư mục cài đặt (mặc định là thư mục riêng của bạn, **không cần quyền quản trị**).
-3. Trang tiếp theo hỏi **nơi lưu các mô hình AI** (khoảng 5 đến 12 GB). Nếu ổ C: nhỏ, chọn ổ khác còn trống. Câu hỏi này chỉ hiện ở lần cài đầu; khi cập nhật thì app giữ nguyên chỗ cũ.
-4. Bấm cài đặt, rồi mở Bé Mõ.
-
-### Cập nhật lên bản mới
-
-Bé Mõ **không tự cập nhật**. Tải bản mới ở [Releases](https://github.com/hoadm35/be-mo/releases/latest) rồi cài đè lên bản cũ: Mac kéo vào Applications và chọn thay thế; Windows chạy lại file `.exe`. Cuộc họp, bản ghi âm, cài đặt và mô hình đã tải **được giữ nguyên**. Nên thoát Bé Mõ (kể cả biểu tượng ở thanh menu hoặc khay hệ thống) trước khi cài.
-
-### Gỡ cài đặt
-
-- **Mac:** kéo Bé Mõ trong Applications vào Thùng rác.
-- **Windows:** Cài đặt → Ứng dụng → Bé Mõ → Gỡ cài đặt.
-
-Gỡ cài đặt **không xoá dữ liệu** của bạn. Muốn xoá hết, tự xoá thư mục dữ liệu (xem mục 17) sau khi đã sao lưu những gì cần giữ.
+- **Mac:** mở DMG, kéo Bé Mõ vào Applications. Nếu bị chặn: chuột phải → **Open** → **Open**; hoặc **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Vẫn mở** (macOS 15 trở lên).
+- **Windows:** chạy file `.exe`. Nếu SmartScreen báo: **More info** → **Run anyway**. Chọn thư mục cài (không cần quyền quản trị), rồi chọn nơi lưu mô hình AI (nên chọn ổ còn trống; chỉ hỏi lần đầu).
+- **Cập nhật:** Bé Mõ không tự cập nhật. Tải bản mới và cài đè; dữ liệu được giữ nguyên.
+- **Gỡ cài đặt:** gỡ như app thường. Dữ liệu vẫn còn, muốn xoá thì xoá thư mục dữ liệu (mục 17).
 
 **Lần mở đầu tiên** Bé Mõ dẫn bạn qua vài bước ngắn:
 
