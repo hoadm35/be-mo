@@ -496,6 +496,7 @@
   "Zoom Out": "Micșorează",
   "and {count} more": "și încă {count}",
   "{app} call": "Apel {app}",
+  "Record {app} call": "Înregistrați apelul {app}",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": {
     "one": "{count} limbă acceptată",

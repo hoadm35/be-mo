@@ -442,6 +442,7 @@ function startDetection() {
     }, now, active: activeMeeting, bindApp: bindMeetingApp,
     // the "take notes?" card for a call stays until the person closes it (it is theirs to dismiss, not the app's)
     keepOffer: () => true,
+    callsChanged: (apps) => menuBar?.setCalls(apps),
     offer: (p) => prompts.offer(p), askStop: (m) => prompts.askStop(m), hide: () => prompts.hide(),
     // the call ended: the same stop as the widget's Stop button, then say so
     autoStop: (m) => { widget.callEnded(m.id); stopMeeting(m.id, 'call-ended'); prompts.stopped(m) },
@@ -583,6 +584,11 @@ function startDetection() {
     showRecordingPill: () => showRecordingPill,
     open: () => { presented++; showMain() },
     newNote: () => { if (!activeMeeting()) begin({ title: '', event: null, app: null }) },
+    newCall: (app) => {
+      if (activeMeeting() || !watcher.callsNow().includes(app)) return
+      console.info(`CALL start-with-call app=${app} from=menu-bar`)
+      void startNotes({ app })
+    },
     stop: (id) => { stopMeeting(id, 'menu') },
     pause: pauseRecording,
     ask: askFromMenu, settings: () => goTo('/settings'),

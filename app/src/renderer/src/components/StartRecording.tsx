@@ -87,10 +87,13 @@ export function StartRecording({ folderId, onUploaded, onGone, emptyActions, tes
   const event = live.length === 1 ? live[0] : undefined
   const title = event?.title || t('Meeting')
   const uploaded = event?.note?.source === 'audio-file'
+  /** exactly one call on the mic and no choice of meetings to make: Record is that call, in one click */
+  const call = calls.length === 1 && live.length <= 1 && !uploaded && !resumesNote(event?.note) ? calls[0] : undefined
   const label = uploaded ? t('Open note')
     : resumesNote(event?.note) ? t('Resume recording')
     : event ? t('Take notes · {title}', { title })
-    : live.length > 1 ? t('Take notes · {count} now', { count: live.length }) : t('Record')
+    : live.length > 1 ? t('Take notes · {count} now', { count: live.length })
+    : call ? t('Record {app} call', { app: call }) : t('Record')
   const content = <><Mic className="flex-none" size={14} aria-hidden="true" /><span className="recording-label">{label}</span></>
   const button = { 'data-testid': testId, disabled: starting, title: uploaded ? t('Open {title}', { title }) : label, className: 'workspace-button primary recording-main no-drag' }
   return createPortal(<Menu.Root modal={false} open={open} onOpenChange={setOpen}>
@@ -98,8 +101,8 @@ export function StartRecording({ folderId, onUploaded, onGone, emptyActions, tes
       <Mic className="flex-none" size={14} aria-hidden="true" />{t('Record')}
     </button>, emptyActions)}
     <div ref={root} className="recording-split no-drag" data-split={true}>
-      {live.length > 1 || calls.length > 0 ? <Menu.Trigger {...button}>{content}</Menu.Trigger>
-        : <button {...button} onClick={() => void start(event?.id ?? null)}>{content}</button>}
+      {live.length > 1 || calls.length > 1 ? <Menu.Trigger {...button}>{content}</Menu.Trigger>
+        : <button {...button} onClick={() => void (call ? start(event?.id ?? null, call) : start(event?.id ?? null))}>{content}</button>}
       <Menu.Trigger data-testid="recording-choices" disabled={starting} className="workspace-button primary recording-chevron no-drag" aria-label={t('More for “{name}”', { name: t('Record') })} title={t('More')}><ChevronDown size={13} aria-hidden="true" /></Menu.Trigger>
     </div>
     <Menu.Portal>

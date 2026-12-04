@@ -492,6 +492,7 @@
   "Zoom Out": "Verkleinern",
   "and {count} more": "und {count} weitere",
   "{app} call": "{app}-Anruf",
+  "Record {app} call": "{app}-Anruf aufnehmen",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": {
     "one": "{count} Sprache unterstützt",

@@ -500,6 +500,7 @@
   "Zoom Out": "Pomniejsz",
   "and {count} more": "i jeszcze {count}",
   "{app} call": "Rozmowa w {app}",
+  "Record {app} call": "Nagraj rozmowę w {app}",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": {
     "one": "Obsługiwany {count} język",

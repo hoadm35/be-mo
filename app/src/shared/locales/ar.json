@@ -512,6 +512,7 @@
     "other": "و{count} آخرين"
   },
   "{app} call": "مكالمة {app}",
+  "Record {app} call": "تسجيل مكالمة {app}",
   "{a}, {b}": "{a}، {b}",
   "{count} languages supported": {
     "zero": "لا لغات مدعومة",

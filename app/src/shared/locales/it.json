@@ -499,6 +499,7 @@
     "other": "e altri {count}"
   },
   "{app} call": "Chiamata {app}",
+  "Record {app} call": "Registra la chiamata {app}",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": {
     "one": "{count} lingua supportata",

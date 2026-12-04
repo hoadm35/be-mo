@@ -480,6 +480,7 @@
   "Zoom Out": "縮小",
   "and {count} more": "以及另外 {count} 人",
   "{app} call": "{app} 通話",
+  "Record {app} call": "錄製 {app} 通話",
   "{a}, {b}": "{a}、{b}",
   "{count} languages supported": "支援 {count} 種語言",
   "{count} meetings": "{count} 場會議",

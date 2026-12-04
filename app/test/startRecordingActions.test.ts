@@ -141,16 +141,32 @@ it('uses the menu trigger for two live meetings, with live choices first, New re
   expect(render()!.props.open).toBe(false)
   await click(find(render(), 'recording-unattached')); expect(start).toHaveBeenLastCalledWith(null, undefined)
 })
-it('with a call on the mic Record opens a menu: the call, or a plain recording', async () => {
+it('with one call on the mic Record is that call: one click, and the menu still has a plain recording', async () => {
   ;(window as unknown as { yogurt: Record<string, unknown> }).yogurt.calls = { current: async () => ['Teams'] }
   render(); run(hooks.effects[3]); await flush(); await flush()
   const tree = render()!
-  expect(find(tree, 'start-recording').type).toBe(Menu.Trigger)
-  expect(find(tree, 'recording-call').props.label).toBe('Teams call')
-  await click(find(tree, 'recording-call'))
+  expect(find(tree, 'start-recording').type).toBe('button')
+  expect(label(tree)).toContain('Record Teams call')
+  await click(find(tree, 'start-recording'))
   expect(start).toHaveBeenLastCalledWith(null, undefined, 'Teams')
+  expect(find(tree, 'recording-call').props.label).toBe('Teams call')
   await click(find(render(), 'recording-unattached'))
   expect(start).toHaveBeenLastCalledWith(null, undefined)
+})
+it('with a live meeting and one call, Record ties the meeting to the call', async () => {
+  ;(window as unknown as { yogurt: Record<string, unknown> }).yogurt.calls = { current: async () => ['Teams'] }
+  const tree = await calendar([event('first')])
+  run(hooks.effects[3]); await flush(); await flush()
+  await click(find(render(), 'start-recording'))
+  expect(start).toHaveBeenLastCalledWith('first', undefined, 'Teams')
+  void tree
+})
+it('with two calls on the mic Record opens a menu to pick one', async () => {
+  ;(window as unknown as { yogurt: Record<string, unknown> }).yogurt.calls = { current: async () => ['Teams', 'Zoom'] }
+  render(); run(hooks.effects[3]); await flush(); await flush()
+  const tree = render()!
+  expect(find(tree, 'start-recording').type).toBe(Menu.Trigger)
+  expect(elements(tree).filter(el => el.props['data-testid'] === 'recording-call').map(el => el.props.label)).toEqual(['Teams call', 'Zoom call'])
 })
 it('with no call on the mic Record starts at once, with no call in the menu', async () => {
   const tree = render()!

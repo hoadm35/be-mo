@@ -496,6 +496,7 @@
   "Zoom Out": "Reduzir",
   "and {count} more": "e mais {count}",
   "{app} call": "Chamada do {app}",
+  "Record {app} call": "Gravar chamada do {app}",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": {
     "one": "{count} idioma compatível",

@@ -492,6 +492,7 @@
   "Zoom Out": "Mag-zoom Out",
   "and {count} more": "at {count} pa",
   "{app} call": "Tawag sa {app}",
+  "Record {app} call": "I-record ang tawag sa {app}",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": {
     "one": "{count} wikang suportado",

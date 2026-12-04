@@ -492,6 +492,7 @@
   "Zoom Out": "Zoom ud",
   "and {count} more": "og {count} mere",
   "{app} call": "{app}-opkald",
+  "Record {app} call": "Optag {app}-opkald",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": {
     "one": "{count} sprog understøttes",

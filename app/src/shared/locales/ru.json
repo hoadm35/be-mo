@@ -500,6 +500,7 @@
   "Zoom Out": "Уменьшить",
   "and {count} more": "и ещё {count}",
   "{app} call": "Звонок в {app}",
+  "Record {app} call": "Записать звонок в {app}",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": {
     "one": "Поддерживается {count} язык",

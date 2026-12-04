@@ -744,3 +744,16 @@ describe('automatic meeting detection', () => {
     expect(read).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('telling the menu which calls are on the mic', () => {
+  it('reports a call when it appears and when it goes, not on every tick', async () => {
+    const seen: string[][] = []
+    const watcher = new Watcher({
+      read: async () => reading, now: () => clock, active: () => null, bindApp: () => undefined,
+      offer: () => {}, askStop: () => {}, hide: () => {}, silentMs: () => 0, callsChanged: (apps) => seen.push(apps),
+    })
+    reading = { micApps: [zoom], events: [] }; await watcher.tick(); clock += 3_000; await watcher.tick()
+    reading = { micApps: [], events: [] }; clock += 3_000; await watcher.tick()
+    expect(seen).toEqual([['Zoom'], []])
+  })
+})

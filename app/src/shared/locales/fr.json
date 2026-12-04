@@ -496,6 +496,7 @@
   "Zoom Out": "Zoom arrière",
   "and {count} more": "et {count} de plus",
   "{app} call": "Appel {app}",
+  "Record {app} call": "Enregistrer l’appel {app}",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": {
     "one": "{count} langue prise en charge",

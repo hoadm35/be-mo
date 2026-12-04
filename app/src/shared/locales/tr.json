@@ -492,6 +492,7 @@
   "Zoom Out": "Uzaklaştır",
   "and {count} more": "ve {count} kişi daha",
   "{app} call": "{app} araması",
+  "Record {app} call": "{app} aramasını kaydet",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": {
     "one": "{count} dil destekleniyor",

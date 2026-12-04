@@ -500,6 +500,7 @@
   "Zoom Out": "Zmenšit",
   "and {count} more": "a ještě {count}",
   "{app} call": "Hovor v {app}",
+  "Record {app} call": "Nahrát hovor v {app}",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": {
     "one": "Podporován {count} jazyk",

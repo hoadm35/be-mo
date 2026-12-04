@@ -492,6 +492,7 @@
   "Zoom Out": "Kicsinyítés",
   "and {count} more": "és még {count}",
   "{app} call": "{app}-hívás",
+  "Record {app} call": "{app}-hívás rögzítése",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": {
     "one": "{count} támogatott nyelv",

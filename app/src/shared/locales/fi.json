@@ -495,6 +495,7 @@
     "other": "ja {count} muuta"
   },
   "{app} call": "{app}-puhelu",
+  "Record {app} call": "Tallenna {app}-puhelu",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": {
     "one": "{count} tuettu kieli",

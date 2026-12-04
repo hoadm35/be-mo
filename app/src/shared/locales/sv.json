@@ -492,6 +492,7 @@
   "Zoom Out": "Zooma ut",
   "and {count} more": "och {count} till",
   "{app} call": "{app}-samtal",
+  "Record {app} call": "Spela in {app}-samtal",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": {
     "one": "{count} språk stöds",

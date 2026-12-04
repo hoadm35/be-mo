@@ -492,6 +492,7 @@
   "Zoom Out": "জুম আউট",
   "and {count} more": "আরও {count} জন",
   "{app} call": "{app} কল",
+  "Record {app} call": "{app} কল রেকর্ড করুন",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": {
     "one": "{count}টি ভাষা সমর্থিত",

@@ -496,6 +496,7 @@
   "Zoom Out": "הקטן",
   "and {count} more": "ועוד {count}",
   "{app} call": "שיחת {app}",
+  "Record {app} call": "הקלטת שיחת {app}",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": {
     "one": "שפה אחת נתמכת",

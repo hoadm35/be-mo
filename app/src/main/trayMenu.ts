@@ -3,7 +3,7 @@ import { dayLabel, daysAgo } from '../shared/dates'
 import { formatElapsed } from '../shared/wave'
 import type { CalEvent } from './calendar'
 
-export type TrayItem = { id: 'status' | 'warning' | 'open' | 'new' | 'stop' | 'pause' | 'ask' | 'next' | 'record' | 'join' | 'recent' | 'settings' | 'quit' | 'sep' | `note:${string}`; label: string; enabled: boolean; eventId?: string; accelerator?: string; submenu?: TrayItem[] }
+export type TrayItem = { id: 'status' | 'warning' | 'open' | 'new' | 'stop' | 'pause' | 'ask' | 'next' | 'record' | 'join' | `call:${string}` | 'recent' | 'settings' | 'quit' | 'sep' | `note:${string}`; label: string; enabled: boolean; eventId?: string; accelerator?: string; submenu?: TrayItem[] }
 type Recent = { id: string; title: string; startedAt: number }
 
 /** Include the full seventh local date so next week's meeting can be seen all day. */
@@ -52,7 +52,7 @@ export function trayTitle(active: { elapsedMs: number; paused: boolean } | null,
 }
 
 /** Keep native and hidden-test menus identical; only the native icon is optional. */
-export function trayItems(active: { id?: string; title: string; paused?: boolean; fallingBehind?: boolean } | null, next?: CalEvent, recent: Recent[] = [], now = Date.now(), os = 'darwin', clock = formatTrayTime): TrayItem[] {
+export function trayItems(active: { id?: string; title: string; paused?: boolean; fallingBehind?: boolean } | null, next?: CalEvent, recent: Recent[] = [], now = Date.now(), os = 'darwin', clock = formatTrayTime, calls: string[] = []): TrayItem[] {
   const sep: TrayItem = { id: 'sep', label: '', enabled: true }
   const open: TrayItem = { id: 'open', label: t('Open Bé Mõ'), enabled: true }
   const ask: TrayItem = { id: 'ask', label: t('Ask Bé Mõ'), enabled: true }
@@ -61,7 +61,8 @@ export function trayItems(active: { id?: string; title: string; paused?: boolean
   const history: TrayItem = { id: 'recent', label: t('Recent'), enabled: recent.length > 0, submenu: [...recent].sort((a, b) => b.startedAt - a.startedAt).slice(0, 5)
     .map(m => ({ id: `note:${m.id}`, label: `${m.title || t('Untitled meeting')} · ${dayLabel(m.startedAt)}`, enabled: true })) }
   if (!active) {
-    const meeting: TrayItem[] = []
+    const meeting: TrayItem[] = calls.flatMap((app): TrayItem[] => [{ id: `call:${app}`, label: t('Record {app} call', { app }), enabled: true }])
+    if (calls.length) meeting.push(sep)
     if (next) {
       const title = next.title.trim() || t('Meeting')
       const laterDay = next.start > now && daysAgo(next.start, now) !== 0

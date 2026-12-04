@@ -492,6 +492,7 @@
   "Zoom Out": "Zoom uit",
   "and {count} more": "en nog {count}",
   "{app} call": "{app}-gesprek",
+  "Record {app} call": "{app}-gesprek opnemen",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": {
     "one": "{count} taal ondersteund",

@@ -492,6 +492,7 @@
   "Zoom Out": "Σμίκρυνση",
   "and {count} more": "και {count} ακόμη",
   "{app} call": "Κλήση {app}",
+  "Record {app} call": "Ηχογράφηση κλήσης {app}",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": {
     "one": "Υποστηρίζεται {count} γλώσσα",

@@ -37,7 +37,7 @@ export const linuxTrayHost = (): Promise<boolean> => new Promise((done) => {
  * Bé Mõ in the menu bar (the notification area on Windows, the tray on Linux): it keeps running there with its window closed, so it still notices calls.
  * The menu says what is recording. Tests run without it on screen (show: false) and read the menu through items().
  */
-export function createTray(d: { show: boolean; visible?: boolean; showNextMeeting?: boolean; showRecordingPill?(): boolean; open(): void; newNote(): void; stop(id: string): void
+export function createTray(d: { show: boolean; visible?: boolean; showNextMeeting?: boolean; showRecordingPill?(): boolean; open(): void; newNote(): void; newCall?(app: string): void; stop(id: string): void
   pause(id: string, paused: boolean): void; ask(): void; settings(): void; openNote(id: string): void
   events(): Promise<CalEvent[]>; event(event: CalEvent, join: boolean): void | Promise<void>
   recent(): { id: string; title: string; startedAt: number }[]; elapsed(): number; now?: () => number
@@ -55,6 +55,7 @@ export function createTray(d: { show: boolean; visible?: boolean; showNextMeetin
   let tray: Tray | undefined
   let items: TrayItem[] = []
   let events: CalEvent[] = []
+  let calls: string[] = []
   let fallingBehindId: string | undefined
   const now = d.now ?? Date.now
   const recordEvent = async (eventId: string, join: boolean) => {
@@ -67,6 +68,7 @@ export function createTray(d: { show: boolean; visible?: boolean; showNextMeetin
     const m = activeMeeting()
     if (id === 'open') d.open()
     else if (id === 'new' && !m) d.newNote()
+    else if (id.startsWith('call:') && !m) d.newCall?.(id.slice(5))
     else if (id === 'ask') d.ask()
     else if (id === 'settings') d.settings()
     else if (id.startsWith('note:')) d.openNote(id.slice(5))
@@ -114,7 +116,7 @@ export function createTray(d: { show: boolean; visible?: boolean; showNextMeetin
     const at = now()
     if (m?.id !== fallingBehindId) fallingBehindId = undefined
     const fallingBehind = !!m && fallingBehindId === m.id && d.showRecordingPill?.() === false
-    items = trayItems(m ? { id: m.id, title: m.title, paused, fallingBehind } : null, showNextMeeting ? nextTrayEvent(events, at) : undefined, d.recent(), at, os, systemTrayTime)
+    items = trayItems(m ? { id: m.id, title: m.title, paused, fallingBehind } : null, showNextMeeting ? nextTrayEvent(events, at) : undefined, d.recent(), at, os, systemTrayTime, calls)
     if (!tray) return
     tray.setContextMenu(Menu.buildFromTemplate(template(items)))
     updateLook()
@@ -176,6 +178,8 @@ export function createTray(d: { show: boolean; visible?: boolean; showNextMeetin
   })
   return {
     setVisible, setShowNextMeeting: (on: boolean) => { showNextMeeting = on; refresh() },
+    /** the call apps on the mic now: the menu offers each one while nothing is recording */
+    setCalls: (apps: string[]) => { if (apps.join('|') === calls.join('|')) return; calls = apps; refresh() },
     refresh, refreshCalendar, items: () => { refresh(); return items.map((i) => i.label) },
     click: (id: TrayItem['id']) => act(id, items.find(i => i.id === id)?.eventId),
     /** whether the person can see the icon (on in Settings, and a tray to show it in): closing hides the window only then */

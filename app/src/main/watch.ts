@@ -32,6 +32,8 @@ export type WatchDeps = {
   lookForCall?(m: Meeting, back: () => void): void
   /** a call that ended by itself came back: go on in the same note (true when the recording started again) */
   resume?(meetingId: string): Promise<boolean>
+  /** the call apps on the mic changed (for the menu bar's "record this call") */
+  callsChanged?(apps: string[]): void
 }
 
 const SNOOZE = 5 * 60_000
@@ -119,7 +121,8 @@ export class Watcher {
       if (generation !== this.generation) return
       const rec = this.d.active()
       const s: Signals = { ...reading, recording: !!rec }
-      this.callApps = callsOnMic(s)
+      const apps = callsOnMic(s)
+      if (apps.join('|') !== this.callApps.join('|')) { this.callApps = apps; this.d.callsChanged?.(this.callsNow()) }
       if (rec) this.recording(rec, s, now)
       else this.idle(s, now, this.wasRecording)
       this.wasRecording = !!rec

@@ -480,6 +480,7 @@
   "Zoom Out": "縮小",
   "and {count} more": "ほか{count}人",
   "{app} call": "{app}の通話",
+  "Record {app} call": "{app}の通話を録音",
   "{a}, {b}": "{a}、{b}",
   "{count} languages supported": "{count}言語に対応",
   "{count} meetings": "{count}件のミーティング",

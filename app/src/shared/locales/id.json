@@ -480,6 +480,7 @@
   "Zoom Out": "Perkecil",
   "and {count} more": "dan {count} lainnya",
   "{app} call": "Panggilan {app}",
+  "Record {app} call": "Rekam panggilan {app}",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": "{count} bahasa didukung",
   "{count} meetings": "{count} rapat",

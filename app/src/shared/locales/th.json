@@ -480,6 +480,7 @@
   "Zoom Out": "ซูมออก",
   "and {count} more": "และอีก {count} คน",
   "{app} call": "สาย {app}",
+  "Record {app} call": "บันทึกสาย {app}",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": "รองรับ {count} ภาษา",
   "{count} meetings": "{count} การประชุม",

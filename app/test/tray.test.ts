@@ -339,3 +339,15 @@ it('keeps the recording warning available when the pill is hidden, through pause
   state.recording({ t: 'warn', code: 'falling-behind' })
   expect(menu()[1]).toMatchObject({ label: warning, enabled: false })
 })
+
+it('offers each call on the mic, and starts that call from the menu; not while recording', () => {
+  const newCall = vi.fn()
+  const tray = createTray({ show: false, ...actions(), newCall })
+  tray.setCalls(['Teams'])
+  expect(tray.items()[0]).toBe('Record Teams call')
+  tray.click('call:Teams'); expect(newCall).toHaveBeenCalledExactlyOnceWith('Teams')
+  tray.setCalls([])
+  expect(tray.items()).not.toContain('Record Teams call')
+  tray.setCalls(['Teams']); state.meeting = { id: 'm1', title: 'x' }
+  tray.click('call:Teams'); expect(newCall).toHaveBeenCalledTimes(1)
+})

@@ -216,6 +216,12 @@ describe('menu bar menu', () => {
   it('not recording: open, new note, quit', () => {
     expect(trayItems(null).map((i) => i.id)).toEqual(['new', 'ask', 'recent', 'sep', 'open', 'settings', 'sep', 'quit'])
   })
+  it('a call on the mic comes first, one item for each call app', () => {
+    const items = trayItems(null, undefined, [], Date.now(), 'darwin', undefined, ['Teams'])
+    expect(items.slice(0, 3).map((i) => i.id)).toEqual(['call:Teams', 'sep', 'new'])
+    expect(items[0]).toMatchObject({ label: 'Record Teams call', enabled: true })
+    expect(trayItems({ id: 'm1', title: 'x' }, undefined, [], Date.now(), 'darwin', undefined, ['Teams']).some((i) => i.id.startsWith('call:'))).toBe(false)
+  })
   it('recording: says so, and offers stop instead of new note', () => {
     const items = trayItems({ id: 'm1', title: 'Weekly sync' })
     expect(items.map((i) => i.id)).toEqual(['status', 'pause', 'stop', 'sep', 'ask', 'open', 'recent', 'settings', 'sep', 'quit'])

@@ -480,6 +480,7 @@
   "Zoom Out": "축소",
   "and {count} more": "외 {count}명",
   "{app} call": "{app} 통화",
+  "Record {app} call": "{app} 통화 녹음",
   "{a}, {b}": "{a}, {b}",
   "{count} languages supported": "{count}개 언어 지원",
   "{count} meetings": "회의 {count}개",
