@@ -280,6 +280,18 @@ export function hookCallNames(p: {
       const myNames = p.myNames()
       return (startMs: number, endMs: number) => nameFor({ startMs, endMs }, samples, { myNames })
     },
+    /**
+     * The recording goes on after a pause: read the call's app again, with its processes on the mic now (Teams starts new
+     * ones when it rebuilds a call). What was read before stays; nothing happens for a recording with no call app.
+     */
+    reattach(meetingId: string) {
+      const s = sessions.get(meetingId)
+      if (!s?.app || !s.ids.length) return
+      s.watch?.stop(); s.watch = undefined
+      s.pids = undefined; s.heardAt = now(); s.windowSeen = undefined; s.goneSince = undefined; s.goneAt = undefined
+      log(`call names: ${s.app} read again after the recording went on from a pause`)
+      begin(meetingId, s)
+    },
     /** the name for a line of the other side just heard, or null for Them */
     nameFor(meetingId: string, startMs: number, endMs: number): string | null {
       const s = sessions.get(meetingId)

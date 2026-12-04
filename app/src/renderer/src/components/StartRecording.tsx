@@ -22,6 +22,8 @@ export function StartRecording({ folderId, onUploaded, onGone, emptyActions, tes
   const [events, setEvents] = useState<AgendaEvent[]>([])
   const [now, setNow] = useState(Date.now)
   const [open, setOpen] = useState(false)
+  /** the call apps on the mic now: Record offers to tie the note to one of them, or to just record */
+  const [calls, setCalls] = useState<string[]>([])
   const root = useRef<HTMLDivElement>(null)
   const seq = useRef(0)
   const today = useDay()
@@ -57,11 +59,11 @@ export function StartRecording({ folderId, onUploaded, onGone, emptyActions, tes
     void window.yogurt.widget.state().then((view) => { if (active && !updated) setRecording(lastRecording = view?.kind === 'recording') })
     return () => { active = false; off() }
   }, [])
-  const start = async (eventId: string | null) => {
+  const start = async (eventId: string | null, callApp?: string) => {
     if (starting || recording !== false) return
     setStarting(true); setOpen(false); toasts.close('start-recording-message')
     try {
-      const result = await window.yogurt.meetings.start(eventId, folderId)
+      const result = await (callApp ? window.yogurt.meetings.start(eventId, folderId, callApp) : window.yogurt.meetings.start(eventId, folderId))
       if ('error' in result) {
         if (result.error === 'gone') { setEvents([]); void load(); onGone?.() }
         toasts.add({ id: 'start-recording-message', data: { testId: 'start-recording-message' }, title: result.error === 'gone' ? t('That meeting is no longer on your calendar.') : t("Bé Mõ couldn't start the notes. Try again in a moment.") })
@@ -72,6 +74,14 @@ export function StartRecording({ folderId, onUploaded, onGone, emptyActions, tes
   }
   const choices = recordingChoices(events, now)
   useEffect(() => { if (recording !== false) setOpen(false) }, [recording])
+  useEffect(() => {
+    let alive = true
+    const look = () => { void Promise.resolve().then(() => window.yogurt.calls.current()).then((c) => { if (alive) setCalls(c) }, () => { if (alive) setCalls([]) }) }
+    look()
+    const timer = setInterval(look, 3_000)
+    window.addEventListener('focus', look)
+    return () => { alive = false; clearInterval(timer); window.removeEventListener('focus', look) }
+  }, [])
   if (recording !== false || !actions) return null
   const live = choices.filter(event => eventPhase(event, now) === 'live')
   const event = live.length === 1 ? live[0] : undefined
@@ -88,13 +98,19 @@ export function StartRecording({ folderId, onUploaded, onGone, emptyActions, tes
       <Mic className="flex-none" size={14} aria-hidden="true" />{t('Record')}
     </button>, emptyActions)}
     <div ref={root} className="recording-split no-drag" data-split={true}>
-      {live.length > 1 ? <Menu.Trigger {...button}>{content}</Menu.Trigger>
+      {live.length > 1 || calls.length > 0 ? <Menu.Trigger {...button}>{content}</Menu.Trigger>
         : <button {...button} onClick={() => void start(event?.id ?? null)}>{content}</button>}
       <Menu.Trigger data-testid="recording-choices" disabled={starting} className="workspace-button primary recording-chevron no-drag" aria-label={t('More for “{name}”', { name: t('Record') })} title={t('More')}><ChevronDown size={13} aria-hidden="true" /></Menu.Trigger>
     </div>
     <Menu.Portal>
       <Menu.Positioner anchor={root} side="bottom" align="end" sideOffset={8} className="ask-menu-positioner">
         <Menu.Popup className="menu-entry ask-actions-menu recording-menu" aria-label={t('Record')} onKeyDown={e => { if (e.key === 'Escape') e.stopPropagation() }}>
+          {calls.map(app => <Menu.Item key={app} data-testid="recording-call" label={t('{app} call', { app })} disabled={starting} onClick={() => void start(null, app)}>
+            <Mic className="flex-none" size={14} aria-hidden="true" />
+            <span className="recording-meeting-copy"><span>{t('{app} call', { app })}</span></span>
+            <span className="recording-timing">{t('Now')}</span>
+          </Menu.Item>)}
+          {calls.length > 0 && <Menu.Separator className="recording-menu-separator" />}
           {choices.map(event => {
             const resume = resumesNote(event.note), title = event.title || t('Meeting')
             const label = event.note?.source === 'audio-file' ? t('Open {title}', { title }) : resume ? t('Resume notes · {title}', { title }) : title

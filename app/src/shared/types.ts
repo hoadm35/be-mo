@@ -99,6 +99,10 @@ export type YogurtApi = {
     /** the resting pill size, keeping its right edge fixed */
     size(w: number, h: number): void
   }
+  calls: {
+    /** the call apps on the mic now (Teams, Zoom...), to tie a recording started by hand to one */
+    current(): Promise<string[]>
+  }
   meetings: {
     /** consumes the initial recording reminder once, never on Resume */
     takeRecordingReminder(): Promise<string | null>
@@ -108,7 +112,7 @@ export type YogurtApi = {
     /** creates a written note without starting the microphone */
     createFolderNote(folderId: string): Promise<string>
     /** starts notes or opens the event's existing note with a guarded resume request */
-    start(eventId: string | null, folderId?: string): Promise<StartResult>
+    start(eventId: string | null, folderId?: string, callApp?: string): Promise<StartResult>
     /** opens the note for this occurrence, creating a prepared note if needed; never records */
     prepare(eventId: string, day: number): Promise<StartResult>
     /** records into an existing prepared note, keeping its title, people and typed notes */

@@ -407,6 +407,8 @@ let callWindowOf: (meetingId: string) => { goneMs: number } | null = () => null
 let lookForCallOf: (app: string, back: () => void) => void = () => {}
 /** set where the note's Resume lives: a call that came back goes on in its note */
 let resumeNoteOf: (id: string) => Promise<StartResult> = async () => ({ error: 'failed' })
+/** read the call again after a pause (set where the call names are hooked) */
+let reattachCallOf: (id: string) => void = () => {}
 
 /** fake mode's hooks reach the store and the notes through these */
 let storeRef: Store | undefined
@@ -508,7 +510,7 @@ function startDetection() {
   // home: Start notes for a calendar event (looked up here, never taken from the page), or New note with none; an AI
   // app's start_recording the same way, with its own title if it gave one
   // gone: the event left the calendar since the page showed it (moved, cancelled); failed: anything else, in plain words on the page
-  const startNotes = async (o: { eventId?: string; title?: string; folderId?: string }): Promise<StartResult> => {
+  const startNotes = async (o: { eventId?: string; title?: string; folderId?: string; app?: string }): Promise<StartResult> => {
     try {
       const cur = activeMeeting()
       if (cur) { goTo(`/note/${cur.id}`); return { id: cur.id, alreadyRecording: true } }
@@ -517,16 +519,20 @@ function startDetection() {
         event = (await comingUp()).find((e) => matchesEvent(e, o.eventId!)) ?? null
         if (!event) return { error: 'gone' }
       }
-      return begin({ title: o.title ?? event?.title ?? '', event, app: null, folderId: o.folderId })
+      return begin({ title: o.title ?? event?.title ?? '', event, app: o.app ?? null, folderId: o.folderId })
     } catch (e) {
       console.error('start notes failed', e)
       return { error: 'failed' }
     }
   }
-  ipcMain.handle('meetings:start', (_e, eventId: unknown, folderId?: unknown): Promise<StartResult> | StartResult => {
+  ipcMain.handle('meetings:start', (_e, eventId: unknown, folderId?: unknown, callApp?: unknown): Promise<StartResult> | StartResult => {
     if (folderId !== undefined && !isId(folderId)) return { error: 'failed' }
-    return startNotes({ eventId: typeof eventId === 'string' ? eventId : undefined, folderId })
+    // tied to a call only when that call is on the mic now (the page's list can be a few seconds old)
+    const app = typeof callApp === 'string' && watcher.callsNow().includes(callApp) ? callApp : undefined
+    if (app) console.info(`CALL start-with-call app=${app}`)
+    return startNotes({ eventId: typeof eventId === 'string' ? eventId : undefined, folderId, ...(app ? { app } : {}) })
   })
+  ipcMain.handle('calls:current', (): string[] => watcher.callsNow())
   ipcMain.handle('meetings:folder-note', (_e, folderId: unknown) => {
     if (!isId(folderId)) throw new Error('Invalid folder')
     return createFolderNote(folderId).id
@@ -561,7 +567,7 @@ function startDetection() {
   const pauseRecording = (id: unknown, paused: unknown) => {
     if (!isId(id) || typeof paused !== 'boolean' || activeMeeting()?.id !== id) return false
     const changed = setRecordingPaused(id, paused)
-    if (changed) { pauseMeetingClock(id, paused); win?.webContents.send('meetings:changed') }
+    if (changed) { pauseMeetingClock(id, paused); if (!paused) reattachCallOf(id); win?.webContents.send('meetings:changed') }
     return changed
   }
   ipcMain.handle('meetings:set-paused', (_e, id: unknown, paused: unknown) => pauseRecording(id, paused))
@@ -759,6 +765,7 @@ app.whenReady().then(() => {
   })
   if (process.platform === 'darwin' || process.platform === 'win32') callWindowOf = (id) => callNames.callWindow(id)
   if (process.platform === 'darwin' || process.platform === 'win32') lookForCallOf = (app, back) => callNames.lookForCall(app, back)
+  reattachCallOf = (id) => callNames.reattach(id)
   // Windows and Linux: whisper left the graphics card in a meeting, so the speed check (timed with it) runs again next start
   onWhisperGpuOff(() => speedStore(speedFile()).forget())
   // the speech model for the spoken language: where base keeps up live but is poor outside English, Multi-language

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { callAppId, micPids, tabTitleApp, CALL_GONE_MS, callGone, watchEveryMs, windowGone, decide, ended, isOwnMicApp, useCallApps, type Signals } from '../src/main/detect'
+import { callsOnMic, callAppId, micPids, tabTitleApp, CALL_GONE_MS, callGone, watchEveryMs, windowGone, decide, ended, isOwnMicApp, useCallApps, type Signals } from '../src/main/detect'
 import type { CalEvent } from '../src/main/calendar'
 
 const NOW = Date.parse('2026-10-29T15:00:00Z')
@@ -225,5 +225,15 @@ describe('micPids: the processes of a call app on the mic (#98)', () => {
     ]
     expect(micPids(mic, ['us.zoom.xos'], 'Zoom')).toEqual([501, 777])
     expect(micPids(mic, [], 'Teams')).toEqual([])
+  })
+})
+
+describe('callsOnMic: the calls Record offers to tie a note to', () => {
+  const mic = (bundleId: string, title?: string) => ({ bundleId, name: bundleId, ...(title ? { title } : {}) })
+  it('names each call app on the mic once, and a browser only when its tab reads like a call', () => {
+    expect(callsOnMic({ micApps: [mic('us.zoom.xos'), mic('us.zoom.xos')], runningApps: [] })).toEqual(['Zoom'])
+    expect(callsOnMic({ micApps: [mic('com.google.Chrome', 'Dictation')], runningApps: [] })).toEqual([])
+    expect(callsOnMic({ micApps: [mic('com.google.Chrome', 'Weekly | Microsoft Teams')], runningApps: [] }).length).toBe(1)
+    expect(callsOnMic({ micApps: [], runningApps: [] })).toEqual([])
   })
 })

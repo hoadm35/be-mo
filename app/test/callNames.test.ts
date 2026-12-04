@@ -231,6 +231,28 @@ describe('hookCallNames', () => {
     expect(s.store.segments(s.m.id).map((line) => line.speaker)).toEqual(['Ann Lee', 'Bo Park'])
   })
 
+  it('reading the call again after a pause uses the processes on the mic now and keeps what was read', () => {
+    const s = setup({ micPids: { Zoom: [10] } })
+    s.start()
+    expect(s.watchedPids).toEqual([[10]])
+    s.audio(0, 1_005_100)
+    for (let t = 1_006_000; t < 1_008_000; t += 500) s.emit(zoomLine(t, ['Alex Morgan', 'Dana Smith'], 'Dana Smith'))
+    const before = s.stopped()
+    s.setMic('Zoom', [20])
+    s.hook.reattach(s.m.id)
+    expect(s.stopped()).toBe(before + 1)
+    expect(s.watchedPids).toEqual([[10], [20]])
+    expect(s.logs.some((l) => l.includes('read again after the recording went on from a pause'))).toBe(true)
+    expect(s.hook.nameFor(s.m.id, 1500, 2500)).toBe('Dana Smith')
+  })
+  it('reading again after a pause does nothing for a recording with no call app', () => {
+    const s = setup({ app: null })
+    s.start()
+    const before = s.watched.length
+    s.hook.reattach(s.m.id)
+    expect(s.watched.length).toBe(before)
+  })
+
   it('reads the meeting\'s app while it records, and a line of the other side gets the name talking then', () => {
     const s = setup()
     s.start()

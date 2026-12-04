@@ -90,11 +90,14 @@ const api: YogurtApi = {
     endDrag: () => { ipcRenderer.send('widget:drag-end') },
     size: (w, h) => { ipcRenderer.send('widget:size', w, h) },
   },
+  calls: {
+    current: () => ipcRenderer.invoke('calls:current'),
+  },
   meetings: {
     takeRecordingReminder: () => ipcRenderer.invoke('meetings:take-recording-reminder'),
     get: (id) => ipcRenderer.invoke('meetings:get', id),
     cards: (o) => ipcRenderer.invoke('meetings:cards', o),
-    start: (eventId, folderId) => ipcRenderer.invoke('meetings:start', eventId, folderId),
+    start: (eventId, folderId, callApp) => ipcRenderer.invoke('meetings:start', eventId, folderId, callApp),
     createFolderNote: folderId => ipcRenderer.invoke('meetings:folder-note', folderId),
     prepare: (eventId, day) => ipcRenderer.invoke('meetings:prepare', eventId, day),
     startPrepared: (id) => ipcRenderer.invoke('meetings:start-prepared', id),

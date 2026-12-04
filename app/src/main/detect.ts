@@ -107,6 +107,17 @@ export const tabTitleApp = (bundleId: string): string | null => {
 
 const WEB_CALL = /\b(meet|teams|zoom)\b/i
 
+/** The call apps on the mic now (a browser only when its tab reads like a call), each once: what "Record" offers to tie a note to */
+export function callsOnMic(s: Pick<Signals, 'micApps' | 'runningApps'>): string[] {
+  const names: string[] = []
+  for (const m of s.micApps) {
+    const app = micApp(m.bundleId, s.runningApps)
+    if (!app || (app.browser && !(m.title && WEB_CALL.test(m.title)))) continue
+    if (!names.includes(app.name)) names.push(app.name)
+  }
+  return names
+}
+
 /** the event this moment belongs to: starts within 10 minutes either way, not over; one with a call link first */
 export function matchEvent(events: CalEvent[], now: number): CalEvent | null {
   const near = events.filter((e) => Math.abs(e.start - now) <= 10 * MIN && e.end > now)

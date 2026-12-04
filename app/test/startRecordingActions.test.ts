@@ -141,6 +141,22 @@ it('uses the menu trigger for two live meetings, with live choices first, New re
   expect(render()!.props.open).toBe(false)
   await click(find(render(), 'recording-unattached')); expect(start).toHaveBeenLastCalledWith(null, undefined)
 })
+it('with a call on the mic Record opens a menu: the call, or a plain recording', async () => {
+  ;(window as unknown as { yogurt: Record<string, unknown> }).yogurt.calls = { current: async () => ['Teams'] }
+  render(); run(hooks.effects[3]); await flush(); await flush()
+  const tree = render()!
+  expect(find(tree, 'start-recording').type).toBe(Menu.Trigger)
+  expect(find(tree, 'recording-call').props.label).toBe('Teams call')
+  await click(find(tree, 'recording-call'))
+  expect(start).toHaveBeenLastCalledWith(null, undefined, 'Teams')
+  await click(find(render(), 'recording-unattached'))
+  expect(start).toHaveBeenLastCalledWith(null, undefined)
+})
+it('with no call on the mic Record starts at once, with no call in the menu', async () => {
+  const tree = render()!
+  expect(find(tree, 'start-recording').type).toBe('button')
+  expect(elements(tree).some(el => el.props['data-testid'] === 'recording-call')).toBe(false)
+})
 it('suggests an upcoming meeting but keeps the main action unattached', async () => {
   const tree = await calendar([event('soon', now + 8 * 60_000)])
   expect(label(tree)).toContain('Record')

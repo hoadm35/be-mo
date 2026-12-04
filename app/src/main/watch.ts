@@ -1,5 +1,5 @@
 import type { Meeting } from './store'
-import { callAppName, callGone, decide, ended, windowGone, type Prompt, type Signals } from './detect'
+import { callAppName, callGone, callsOnMic, decide, ended, windowGone, type Prompt, type Signals } from './detect'
 import type { Reading } from './detectSignals'
 
 /** Everything the watcher needs from outside, so tests and fake mode can stand in */
@@ -71,6 +71,9 @@ export class Watcher {
   /** the recording that stopped by itself because its call ended, until its call comes back or the time is up */
   private lastAuto: { id: string; app: string; at: number; off: boolean } | null = null
   private resuming = false
+  /** the call apps on the mic at the last reading */
+  private callApps: string[] = []
+  callsNow(): string[] { return this.enabled ? [...this.callApps] : [] }
 
   constructor(private d: WatchDeps) {}
 
@@ -116,6 +119,7 @@ export class Watcher {
       if (generation !== this.generation) return
       const rec = this.d.active()
       const s: Signals = { ...reading, recording: !!rec }
+      this.callApps = callsOnMic(s)
       if (rec) this.recording(rec, s, now)
       else this.idle(s, now, this.wasRecording)
       this.wasRecording = !!rec
