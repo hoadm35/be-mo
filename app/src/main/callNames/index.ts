@@ -240,7 +240,11 @@ export function hookCallNames(p: {
       if (cur && added.length) p.store.updateMeeting(m.id, { attendees: [...cur.attendees, ...added.map((name) => ({ name, email: null }))] })
       log(`call names: ${s.samples.length} readings, ${names.filter((x) => x.speaker).length} of ${lines.length} lines of the other side named, ${added.length} people added`)
       if (moved.length || added.length) p.changed(m.id)
-    })().catch((e) => console.error('call names after the meeting failed', e)).finally(() => { sessions.delete(m.id); finals.delete(m.id) })
+    })().catch((e) => console.error('call names after the meeting failed', e)).finally(() => {
+      // a recording resumed before this stop finished naming has its own session and its own final: only this one's go
+      if (sessions.get(m.id) === s) sessions.delete(m.id)
+      if (finals.get(m.id) === final) finals.delete(m.id)
+    })
     finals.set(m.id, final)
   })
 
