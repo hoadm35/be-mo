@@ -19,6 +19,7 @@
 ### Tính năng
 
 - **Chép lời trực tiếp** từ micro và tiếng bên kia cuộc gọi, trên máy bạn.
+- **Theo cuộc gọi Teams, Zoom…:** nút **Ghi âm** và menu bar tự đổi thành "Ghi cuộc gọi Teams" khi có cuộc gọi; lấy tên người nói từ cửa sổ cuộc gọi; cuộc gọi bị ngắt khi thêm người (chuyển 1-1 sang nhóm) quay lại trong 2 phút thì ghi tiếp vào cùng một ghi chú.
 - **Biên bản tiếng Việt** 4 mục: Nội dung chính, Quyết định, Việc cần làm, Vấn đề còn treo.
 - **Chọn AI viết tóm tắt:** model Gemma chạy trên máy, hoặc API key Claude, ChatGPT, Gemini.
 - **Chỉ dẫn tóm tắt riêng**, chung hoặc theo từng cuộc họp.
@@ -69,6 +70,7 @@ Giấy phép MIT, xem [LICENSE](LICENSE).
 ### Features
 
 - **Live transcription** of your mic and the call audio, on your computer.
+- **Follows Teams, Zoom… calls:** while a call is on, **Record** and the menu bar become "Record Teams call"; speaker names come from the call window; a call that drops when people are added (1:1 to group) and comes back within 2 minutes goes on in the same note.
 - **Vietnamese minutes** in 4 sections: main points, decisions, action items, open issues.
 - **Pick the AI that writes the summary:** a local Gemma model, or your own Claude, ChatGPT or Gemini key.
 - **Your own summary instructions**, global or per meeting.

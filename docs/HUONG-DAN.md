@@ -56,6 +56,8 @@ Bé Mõ tải các mô hình chép lời về máy trong lần đầu (cần m�
 - **Micrô:** chép giọng của bạn.
 - **Ghi âm thanh hệ thống** (Screen & System Audio Recording): chép tiếng của người bên kia cuộc gọi, mà không cần tham gia cuộc gọi.
 
+- **Trợ năng (Accessibility):** đọc tên người nói từ cửa sổ cuộc gọi Teams. Vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng**, bật Bé Mõ rồi mở lại app. Không bật thì vẫn ghi và chép lời, chỉ không có tên.
+
 Hai quyền tuỳ chọn: **Lịch** (hiện cuộc họp sắp tới) và **Thông báo** (gợi ý ghi khi cuộc gọi bắt đầu). Nếu một quyền đang tắt, vào **Cài đặt → Ghi âm và ghi chú**, bấm **Quản lý** ở dòng tương ứng để mở đúng mục trong Cài đặt hệ thống. Bé Mõ luôn chờ bạn bấm mới bắt đầu ghi.
 
 ---
@@ -80,17 +82,22 @@ Hai quyền tuỳ chọn: **Lịch** (hiện cuộc họp sắp tới) và **Th�
 ## 3. Ghi âm một cuộc họp
 
 1. Mở cuộc họp trên Zoom, Teams, Google Meet… như bình thường.
-2. Trong Bé Mõ bấm **Ghi âm** (góc trên phải, hoặc ở giữa màn hình khi danh sách trống).
+2. Trong Bé Mõ bấm **Ghi âm** (góc trên phải, hoặc ở giữa màn hình khi danh sách trống). Khi có đúng một cuộc gọi đang dùng micrô, nút đổi thành **Ghi cuộc gọi Teams** (hoặc Zoom…): bấm một lần là ghi cuộc gọi đó. Mục cùng tên cũng có ở menu bar. Muốn ghi thường, bấm mũi tên cạnh nút rồi chọn **Bản ghi mới**. Có từ hai cuộc gọi trở lên thì nút mở menu để bạn chọn.
 3. Bé Mõ ghi **micrô của bạn** và **âm thanh cuộc gọi** (người khác nói), rồi chép thành chữ.
 4. Khi xong bấm **Dừng ghi âm**.
 
 Trong lúc ghi bạn có thể:
 
 - **Tạm dừng** và **Tiếp tục ghi**, hoặc **Tiếp tục ghi trong ghi chú này** để nối thêm vào một cuộc họp cũ.
+- **Tạm dừng** xong bấm tiếp tục: Bé Mõ đọc lại tên người trong cuộc gọi đó.
 - Gõ **Ghi chú của tôi** song song với bản chép lời.
 - Nếu máy yếu, Bé Mõ vẫn ghi bình thường và **chép lời ngay sau khi bạn dừng**.
 
 **Ghi tự động theo cuộc gọi.** Trong **Cài đặt → Thông báo**, bật **Tự động phát hiện cuộc họp** để Bé Mõ gợi ý ghi khi một cuộc gọi bắt đầu (cần quyền Thông báo). Trong **Cài đặt → Ghi âm và ghi chú**, bật **Dừng ghi âm khi cuộc gọi kết thúc** để tự dừng vài giây sau khi bạn gác máy.
+
+**Cuộc gọi Teams bị ngắt khi thêm người.** Khi bạn thêm người để cuộc gọi 1-1 thành nhóm, Teams dựng lại cuộc gọi nên cửa sổ và micrô biến mất một lúc. Nếu cuộc gọi quay lại trong **2 phút**, Bé Mõ tự ghi tiếp vào **cùng ghi chú** (không tạo ghi chú mới) và giữ tên người nói.
+
+**Tên người nói.** Bé Mõ lấy tên từ cửa sổ cuộc gọi, nên cửa sổ đó phải đang mở, không thu nhỏ. Trên Mac cần bật **Trợ năng (Accessibility)** cho Bé Mõ, xem mục dưới. Chưa có tên thì bản chép lời ghi **Người khác**.
 
 Hãy báo cho mọi người trong cuộc họp biết là bạn đang ghi âm.
 
@@ -364,6 +371,9 @@ Gỡ ứng dụng **không xoá** dữ liệu. Muốn xoá hẳn, xuất sao lư
 
 **Bé Mõ không nghe thấy tiếng bên kia cuộc gọi.**
 Kiểm tra quyền **Âm thanh cuộc gọi** (Mac: Screen & System Audio Recording) trong **Cài đặt → Ghi âm và ghi chú → Bé Mõ được dùng những gì**, bấm **Quản lý** để mở Cài đặt hệ thống, bật quyền rồi quay lại Bé Mõ.
+
+**Bản chép lời chỉ ghi "Người khác", không có tên người nói trong Teams.**
+Trên Mac kiểm tra quyền **Trợ năng** cho Bé Mõ (xem phần cấp quyền), rồi mở lại app. Ghi cuộc gọi bằng nút **Ghi cuộc gọi Teams** (không phải bản ghi thường) và để cửa sổ cuộc gọi Teams mở. Nếu vẫn không có tên, xem file log `main.log` trong thư mục dữ liệu, dòng `call names:`.
 
 **Không nghe thấy tiếng của tôi.**
 Chọn đúng **Micrô** trong Cài đặt → Ghi âm và ghi chú và bật quyền Micrô. Nếu dùng tai nghe Bluetooth, thử micrô trong máy.
