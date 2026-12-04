@@ -4,19 +4,20 @@
 #   sh app/scripts/bemo-release.sh 0.1.0-beta.2            # Windows + Mac
 #   sh app/scripts/bemo-release.sh 0.1.0-beta.2 --no-mac   # chỉ Windows (chạy được trên máy không phải Mac)
 #   sh app/scripts/bemo-release.sh 0.1.0-beta.2 --no-win   # chỉ Mac
+#   sh app/scripts/bemo-release.sh 0.1.0-beta.2 --pre      # đánh dấu pre-release (link /releases/latest sẽ KHÔNG trỏ tới bản này)
 #
 # Các bước: đặt số phiên bản và commit, push lên main, chạy workflow "Preview builds" cho Windows và chờ xong,
 # tải installer về, build DMG ở máy này (app/scripts/release-mac.sh), rồi hỏi xác nhận trước khi tạo Release.
 # Cần: gh (đã `gh auth login`), git remote tên "bemo" (đổi bằng BEMO_REMOTE=...), nhánh hiện tại sạch.
-# Bản có "-beta" được đánh dấu pre-release. Tên file: BeMo-windows-x64.exe, BeMo-mac-arm64.dmg.
+# Mặc định bản phát hành là bản thường (kể cả "-beta"), để link /releases/latest/download/... trong README luôn tải được. Tên file: BeMo-windows-x64.exe, BeMo-mac-arm64.dmg.
 set -e
 cd "$(dirname "$0")/../.."
 VERSION="$1"; shift 2>/dev/null || true
-WIN=1; MAC=1
+WIN=1; MAC=1; PRE=""
 for a in "$@"; do
-  case "$a" in --no-mac) MAC=0 ;; --no-win) WIN=0 ;; *) echo "không hiểu tuỳ chọn: $a" >&2; exit 1 ;; esac
+  case "$a" in --no-mac) MAC=0 ;; --no-win) WIN=0 ;; --pre) PRE="--prerelease" ;; *) echo "không hiểu tuỳ chọn: $a" >&2; exit 1 ;; esac
 done
-echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$' || { echo "dùng: sh app/scripts/bemo-release.sh 0.1.0-beta.2 [--no-mac|--no-win]" >&2; exit 1; }
+echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$' || { echo "dùng: sh app/scripts/bemo-release.sh 0.1.0-beta.2 [--no-mac|--no-win|--pre]" >&2; exit 1; }
 [ "$WIN$MAC" != 00 ] || { echo "không có gì để build" >&2; exit 1; }
 REMOTE="${BEMO_REMOTE:-bemo}"
 command -v gh >/dev/null || { echo "cần GitHub CLI: brew install gh && gh auth login" >&2; exit 1; }
@@ -69,7 +70,6 @@ for f in $FILES; do echo "   $f ($(du -h "$f" | cut -f1))"; done
 printf "Tạo Release công khai? [y/N] "
 read -r ok
 [ "$ok" = y ] || [ "$ok" = Y ] || { echo "Dừng. Các file còn ở: $OUT"; exit 0; }
-PRE=""; case "$VERSION" in *-beta*) PRE="--prerelease" ;; esac
 # shellcheck disable=SC2086
 gh release create "$TAG" $FILES --repo "$REPO" --target "$SHA" --title "Bé Mõ $VERSION" --generate-notes $PRE
 echo "Xong: https://github.com/$REPO/releases/tag/$TAG"
