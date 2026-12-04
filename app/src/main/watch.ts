@@ -62,6 +62,8 @@ export class Watcher {
   private stopKeys = new Map<string, string[]>()
   /** apps whose call came back after its recording stopped as ended */
   private back = new Set<string>()
+  /** the last skipped-offer line written, so the same reason is not logged every tick */
+  private skipLogged = ''
 
   constructor(private d: WatchDeps) {}
 
@@ -148,6 +150,12 @@ export class Watcher {
     // calendar meeting that starts after that offer is the next meeting, though: it gets its own.
     const before = p && this.calls.get(p.app ?? p.key)
     if (p && before && this.shown !== p.key && !(p.event && p.key !== before.key && p.event.start > before.at)) p = null
+    // why a call on the mic got no offer, once per reason, so a missed offer can be told from the log (11-26: none, and no line)
+    if (!p && call) {
+      const reason = this.d.ready && !this.d.ready() ? 'not-ready' : this.dismissed.has(call.key) ? 'dismissed-until-the-app-leaves-the-mic' : this.calls.has(call.app ?? call.key) ? 'already-offered-for-this-call' : 'other'
+      const sig = `${call.key}:${reason}`
+      if (sig !== this.skipLogged) { this.skipLogged = sig; console.info(`CALL offer-skipped app=${call.app} reason=${reason}`) }
+    } else if (p || !call) this.skipLogged = ''
     if (!p) {
       // a card stays up through a blip; it goes when its call is over
       if (this.shown && !(this.d.keepOffer?.() && this.shown !== 'stop') && !(this.shownApp && this.calls.has(this.shownApp))) { this.shown = null; this.shownApp = null; this.d.hide() }

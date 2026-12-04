@@ -57,6 +57,16 @@ describe('start cards', () => {
     }
     expect(log.filter((l) => l.startsWith('offer'))).toHaveLength(1)
   })
+  it('says in the log why a call on the mic got no offer, once for each reason', async () => {
+    const info = vi.spyOn(console, 'info')
+    reading = { micApps: [zoom], events: [] }
+    await w.tick()
+    w.dismiss('app:us.zoom.xos')
+    for (let i = 0; i < 4; i++) { clock += 3_000; await w.tick() }
+    const skipped = info.mock.calls.map(([l]) => String(l)).filter((l) => l.startsWith('CALL offer-skipped'))
+    expect(skipped).toEqual(['CALL offer-skipped app=Zoom reason=dismissed-until-the-app-leaves-the-mic'])
+    info.mockRestore()
+  })
   it('the calendar event ending while the call goes on is not a new call', async () => {
     const e = ev({ end: clock + 30 * MIN })
     reading = { micApps: [zoom], events: [e] }
