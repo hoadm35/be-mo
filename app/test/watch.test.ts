@@ -630,6 +630,73 @@ describe('the call window going away ends the call', () => {
   })
 })
 
+// 12-04: adding a person to a Teams call rebuilt it: the window and the mic went away for about a minute, the recording
+// stopped as call-ended, and the call came back as a new note. A call that comes back soon after its own end goes on in
+// the same note.
+describe('a call that comes back after the recording stopped by itself goes on in the same note', () => {
+  let win: { goneMs: number } | null
+  let looks: Array<() => void>
+  let resumed: string[]
+  let resumeOk: boolean
+  const build = (o: { stopBy?: 'window' } = {}) => new Watcher({
+    read: async () => reading, now: () => clock, active: () => active, bindApp: (_id, app) => (active = { ...active!, app }),
+    offer: (p) => log.push('offer:' + p.key), askStop: () => log.push('stop'), hide: () => log.push('hide'),
+    silentMs: () => silent, callWindow: () => win,
+    autoStop: (m) => { log.push('auto:' + m.id); active = null; w.cleared() }, autoStopOn: () => auto,
+    lookForCall: (_m, back) => looks.push(back),
+    resume: async (id) => { resumed.push(id); return resumeOk },
+  })
+  /** a call on the mic that ends by its window while the app lets go of the mic, as in the log */
+  const endedByWindow = async () => {
+    active = meeting({ app: 'Zoom' }); reading = { micApps: [zoom], events: [] }; win = { goneMs: 0 }; await w.tick()
+    reading = { micApps: [], events: [] }; clock += 8_000; win = { goneMs: 8_000 }; await w.tick()
+    expect(log).toEqual(['auto:m1'])
+    // the next reading, with the recording gone and the app off the mic
+    clock += 1_500; await w.tick()
+  }
+  beforeEach(() => { win = null; auto = true; silent = 0; looks = []; resumed = []; resumeOk = true; w = build() })
+  it('the app back on the mic within two minutes resumes the same note, with no offer', async () => {
+    await endedByWindow()
+    clock += 50_000; reading = { micApps: [zoom], events: [] }; await w.tick()
+    expect(resumed).toEqual(['m1'])
+    expect(log).toEqual(['auto:m1'])
+  })
+  it('the app back on the mic after more than two minutes is a new call: offered, not resumed', async () => {
+    await endedByWindow()
+    clock += 3 * MIN; reading = { micApps: [zoom], events: [] }; await w.tick()
+    expect(resumed).toEqual([])
+    expect(log).toEqual(['auto:m1', 'offer:app:us.zoom.xos'])
+  })
+  it('an app that kept the mic and never showed its window again is not a call that came back', async () => {
+    active = meeting(); reading = { micApps: [zoom], events: [] }; win = { goneMs: 0 }; await w.tick()
+    clock += 8_000; win = { goneMs: 8_000 }; await w.tick()
+    for (let i = 0; i < 10; i++) { clock += 10_000; await w.tick() }
+    expect(resumed).toEqual([])
+  })
+  it('an app that kept the mic and shows its call window again resumes the same note', async () => {
+    active = meeting(); reading = { micApps: [zoom], events: [] }; win = { goneMs: 0 }; await w.tick()
+    clock += 8_000; win = { goneMs: 8_000 }; await w.tick()
+    looks[0](); clock += 1_500; await w.tick()
+    expect(resumed).toEqual(['m1'])
+    expect(log).toEqual(['auto:m1'])
+  })
+  it('a note the person stopped is never resumed by a call coming back', async () => {
+    active = meeting(); reading = { micApps: [zoom], events: [] }; await w.tick()
+    active = null; w.cleared(); reading = { micApps: [], events: [] }; clock += 1_500; await w.tick()
+    clock += 20_000; reading = { micApps: [zoom], events: [] }; await w.tick()
+    expect(resumed).toEqual([])
+  })
+  it('when the resume fails the call is offered, once', async () => {
+    resumeOk = false
+    await endedByWindow()
+    clock += 50_000; reading = { micApps: [zoom], events: [] }; await w.tick()
+    await new Promise((r) => setTimeout(r, 0))
+    for (let i = 0; i < 3; i++) { clock += 1_500; await w.tick() }
+    expect(resumed).toEqual(['m1'])
+    expect(log.filter((l) => l.startsWith('offer'))).toEqual(['offer:app:us.zoom.xos'])
+  })
+})
+
 describe('automatic meeting detection', () => {
   it('withdraws the offer immediately and only offers again after detection is enabled', async () => {
     reading = { micApps: [zoom], events: [] }

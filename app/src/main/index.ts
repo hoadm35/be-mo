@@ -405,6 +405,8 @@ let micPidsNow: (app: string) => number[] = () => []
  * ending (#83: on Windows a recording started from the agenda never ended by itself) */
 let callWindowOf: (meetingId: string) => { goneMs: number } | null = () => null
 let lookForCallOf: (app: string, back: () => void) => void = () => {}
+/** set where the note's Resume lives: a call that came back goes on in its note */
+let resumeNoteOf: (id: string) => Promise<StartResult> = async () => ({ error: 'failed' })
 
 /** fake mode's hooks reach the store and the notes through these */
 let storeRef: Store | undefined
@@ -449,6 +451,7 @@ function startDetection() {
     graceMs: isFake() && process.env.YOGURT_FAKE_CALL_GONE_MS ? Number(process.env.YOGURT_FAKE_CALL_GONE_MS) : CALL_GONE_MS,
     callWindow: (id) => callWindowOf(id),
     lookForCall: (m, back) => { if (m.app) lookForCallOf(m.app, back) },
+    resume: async (id) => 'id' in await resumeNoteOf(id),
   })
   onMeetingStop(() => { watcher.cleared() })
   const prompts = createPrompts({
@@ -1030,10 +1033,10 @@ app.whenReady().then(() => {
     if(preparing){await uploads.cancel(preparing.owner,preparing.file.token);return}
     savedTranscriptions.stop(id)
   })
-  ipcMain.handle('meetings:resume', async (_e, id: unknown): Promise<StartResult> => {
-    if (!isId(id)) return { error: 'gone' }
+  /** Records again in a stopped note: by the person (Resume in the note) or by itself when its call came back (`by` 'call') */
+  const resumeNote = async (id: string, by: 'user' | 'call'): Promise<StartResult> => {
     const current = activeMeeting()
-    if (current) { goTo(`/note/${current.id}`); return { id: current.id } }
+    if (current) { if (by === 'user') { goTo(`/note/${current.id}`); return { id: current.id } } return { error: 'failed' } }
     const existing = store.meeting(id)
     // shortcut: imports keep one WAV; add a safe native-recording merge before offering Resume.
     if (!existing || existing.source === 'audio-file' || uploads.owns(id) || existing.trashedAt != null || (existing.state !== 'stopped' && existing.state !== 'done')) return { error: 'gone' }
@@ -1056,7 +1059,8 @@ app.whenReady().then(() => {
       if (finishing || activeMeeting()) return { error: 'failed' }
       const m = resumeMeeting(id, append)
       if (!m) return { error: 'failed' }
-      started = true; goTo(`/note/${id}`)
+      started = true; if (by === 'user') goTo(`/note/${id}`)
+      console.info(`CALL resume-started meeting=${id} by=${by} app=${m.app ?? 'none'} part=${append.part}`)
       return { id }
     } catch (e) {
       console.error('resume recording failed; previous note and recording retained', id, e)
@@ -1064,7 +1068,9 @@ app.whenReady().then(() => {
     } finally {
       clearTimeout(timer); resumingId = null; analysis.release(!started)
     }
-  })
+  }
+  resumeNoteOf = (id) => resumeNote(id, 'call')
+  ipcMain.handle('meetings:resume', (_e, id: unknown): Promise<StartResult> => isId(id) ? resumeNote(id, 'user') : Promise.resolve({ error: 'gone' }))
   const waitsForMeeting = () => smallMac && !!activeMeeting()
   const askUnavailable = () => platform === 'darwin' && waitsForMeeting()
   ipcMain.handle('conversations:waits-for-meeting', askUnavailable)

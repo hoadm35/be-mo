@@ -159,8 +159,8 @@ export function resumeMeeting(id: string, append: { part: number; startMs: numbe
 export function pauseMeetingClock(id: string, paused: boolean) {
   if (active?.id !== id || !clock) return
   const now = Date.now()
-  if (paused && clock.pausedAt === null) { clock.pausedAt = now; clock.measured = true }
-  else if (!paused && clock.pausedAt !== null) { clock.pausedMs += Math.max(0, now - clock.pausedAt); clock.pausedAt = null }
+  if (paused && clock.pausedAt === null) { clock.pausedAt = now; clock.measured = true; console.info(`CALL pause meeting=${id} app=${active.app ?? 'none'}`) }
+  else if (!paused && clock.pausedAt !== null) { console.info(`CALL unpause meeting=${id} app=${active.app ?? 'none'} paused_ms=${now - clock.pausedAt}`); clock.pausedMs += Math.max(0, now - clock.pausedAt); clock.pausedAt = null }
 }
 
 /** What ended a recording, for main.log: a Stop button (the note, the widget, the menu bar, the stop card), the call

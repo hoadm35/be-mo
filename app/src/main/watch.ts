@@ -30,6 +30,8 @@ export type WatchDeps = {
   callWindow?(meetingId: string): { goneMs: number } | null
   /** after a stop by the call window while the app still held the mic: `back` runs if that window shows the call again */
   lookForCall?(m: Meeting, back: () => void): void
+  /** a call that ended by itself came back: go on in the same note (true when the recording started again) */
+  resume?(meetingId: string): Promise<boolean>
 }
 
 const SNOOZE = 5 * 60_000
@@ -37,6 +39,8 @@ const SNOOZE = 5 * 60_000
 /** Looks at the signals each tick: offers notes when a call starts; when it ends, stops the recording (or asks, with that setting off). Never starts anything itself. */
 /** how long a call app must be off the mic before its call is over and the next one is offered again */
 export const NEW_CALL_MS = 2 * 60_000
+/** a call back within this long of its own end (Teams rebuilds a call when someone is added) goes on in the same note */
+export const RESUME_WITHIN_MS = 2 * 60_000
 
 export class Watcher {
   readonly dismissed = new Set<string>()
@@ -64,6 +68,9 @@ export class Watcher {
   private back = new Set<string>()
   /** the last skipped-offer line written, so the same reason is not logged every tick */
   private skipLogged = ''
+  /** the recording that stopped by itself because its call ended, until its call comes back or the time is up */
+  private lastAuto: { id: string; app: string; at: number; off: boolean } | null = null
+  private resuming = false
 
   constructor(private d: WatchDeps) {}
 
@@ -134,6 +141,7 @@ export class Watcher {
       for (const k of this.stopKeys.get(app) ?? []) this.dismissed.delete(k)
       this.stopKeys.delete(app); this.calls.delete(app)
     }
+    this.tryResume(s, now)
     this.back.clear()
     this.idleMic = new Set(s.micApps.flatMap((m) => callAppName(m.bundleId, s.runningApps) ?? []))
     const call = decide(s, now, new Set())
@@ -145,6 +153,7 @@ export class Watcher {
       const app = k.startsWith('app:') ? callAppName(k.slice(4)) : undefined
       if (app !== undefined && !this.idleMic.has(app ?? '') && !this.calls.has(app ?? '')) this.dismissed.delete(k)
     }
+    if (this.resuming) return
     let p = this.d.ready && !this.d.ready() ? null : decide(s, now, this.dismissed)
     // this call was offered already: under another key (its event ended) or after a moment off the mic. A different
     // calendar meeting that starts after that offer is the next meeting, though: it gets its own.
@@ -167,6 +176,29 @@ export class Watcher {
     this.calls.set(p.app ?? p.key, { last: now, key: p.key, at: now })
     console.info(`CALL offer app=${p.app} mic=${s.micApps.filter(m => callAppName(m.bundleId, s.runningApps) === p.app).map(m => m.bundleId).join(',')}`)
     this.d.offer(p)
+  }
+
+  /**
+   * The recording stopped by itself and its call app is back: on the mic again after being off it, or showing its call
+   * window again while it kept the mic (the look for the call, `back`). Within RESUME_WITHIN_MS that is the same call
+   * (#138, 12-04: adding a person rebuilt the Teams call), so the same note goes on. A note the person stopped never does.
+   */
+  private tryResume(s: Signals, now: number) {
+    const la = this.lastAuto
+    if (!la) return
+    if (now - la.at > RESUME_WITHIN_MS) { this.lastAuto = null; return }
+    const onMic = s.micApps.some((a) => callAppName(a.bundleId, s.runningApps) === la.app)
+    if (!onMic) { la.off = true; return }
+    const windowBack = this.back.has(la.app)
+    if (!la.off && !windowBack) return
+    this.lastAuto = null
+    this.back.delete(la.app)
+    if (!this.d.resume) { this.back.add(la.app); return }
+    console.info(`CALL resume meeting=${la.id} app=${la.app} after_ms=${now - la.at} via=${windowBack ? 'window' : 'mic'}`)
+    this.resuming = true
+    this.d.resume(la.id).then((ok) => {
+      if (!ok) { console.info(`CALL resume-failed meeting=${la.id} app=${la.app}: the call is offered as a new one`); this.back.add(la.app) }
+    }, (e) => { console.error('CALL resume threw', e); this.back.add(la.app) }).finally(() => { this.resuming = false })
   }
 
   private recording(m: Meeting, s: Signals, now: number) {
@@ -211,6 +243,7 @@ export class Watcher {
       r.stopped = true
       if (this.shown === 'stop') { this.shown = null; this.d.hide() }
       this.d.autoStop(m)
+      if (m.app) this.lastAuto = { id: m.id, app: m.app, at: now, off: !onMic }
       // the app still on the mic: the window may only have looked gone, so watch a while for it to show the call again
       if (byWindow && onMic && m.app) { const app = m.app; this.d.lookForCall?.(m, () => this.back.add(app)) }
       return
